@@ -184,7 +184,6 @@ const DIAGRAMA = [
   { n: 1, t: 'Conseguir el cacao', img: 'img/1-granos.svg',
     f: r => [['entra', 'Cacao sin pelar', r.cao_i]] },
   { n: 2, t: 'Tostar', img: 'img/2-tostado.svg',
-    nota: 'No se pesó entre tostar y pelar: las dos etapas se balancean juntas.',
     f: r => [['entra', 'Cacao tostándose', r.cao_i]] },
   { n: 3, t: 'Pelar', img: 'img/3-pelado.svg',
     f: r => [['sale', 'Cacao pelado Cao_p', r.cao_p],
@@ -199,7 +198,6 @@ const DIAGRAMA = [
              ['sale', 'Entra a mezclar', r.e_mez],
              ['sale', 'Batido C_b', r.c_b], ['residuo', 'Residuo R₃', r.r3]] },
   { n: 6, t: 'Moldear', img: 'img/6-moldeado.svg',
-    nota: 'Moldear, congelar y desmoldar se balancean juntos: sólo se pesó al final.',
     f: r => [['sale', 'Mezcla en moldes', r.c_b]] },
   { n: 7, t: 'Congelar', img: 'img/7-congelacion.svg',
     f: r => [['sale', 'En el congelador', r.c_b]] },
@@ -334,13 +332,13 @@ FMT.pct = v => pct(v);
 FMT.int = v => nf(Math.round(v), 0);
 
 const ETIQUETA_DATO = {
-  cacao:       ['Cacao sin pelar (kg)', 'Es el único dato que necesitas: lo demás se despeja solo.'],
-  chocolate:   ['Chocolate terminado que quiero (kg)', 'El motor despeja hacia atrás cuánta materia prima hace falta.'],
-  piezas:      ['Número de chocolates', 'Usa también la masa por pieza de arriba.'],
-  presupuesto: ['Presupuesto para materia prima ($)', 'Sólo cuenta el costo de ingredientes, no el empaque ni la luz.'],
-  azucar:      ['Azúcar del lote (kg)', 'El lote entero se escala para que la receta siga igual.'],
-  canela:      ['Canela del lote (kg)', 'El lote entero se escala para que la receta siga igual.'],
-  aceite:      ['Aceite de coco del lote (kg)', 'El lote entero se escala para que la receta siga igual.']
+  cacao:       ['Cacao sin pelar (kg)', 'Lo demás se calcula solo.'],
+  chocolate:   ['Chocolate que quiero (kg)', 'Calcula hacia atrás la materia prima.'],
+  piezas:      ['Número de chocolates', 'Usa también la masa por pieza.'],
+  presupuesto: ['Presupuesto de ingredientes ($)', 'Sin contar empaque ni luz.'],
+  azucar:      ['Azúcar del lote (kg)', 'El lote se escala con la misma receta.'],
+  canela:      ['Canela del lote (kg)', 'El lote se escala con la misma receta.'],
+  aceite:      ['Aceite de coco del lote (kg)', 'El lote se escala con la misma receta.']
 };
 const CLAVE_MODO = { azucar: 'az', canela: 'can', aceite: 'ac' };
 const INGREDIENTES = [['az', 'Azúcar', 'azucar'], ['can', 'Canela', 'canela'], ['ac', 'Aceite de coco', 'aceite']];
@@ -492,9 +490,9 @@ function actualizar() {
     aviso.textContent = '⚠ ' + r.error;
     aviso.dataset.estado = 'error';
   } else {
-    let txt = `✔ El balance cierra: entran ${g(r.entradas)} y salen ${g(r.c_f)} de chocolate, ${g(r.cas)} de cáscara y ${g(r.r_t)} de residuos.`;
+    let txt = `✔ El balance cierra: ${g(r.entradas)} = ${g(r.c_f)} de chocolate + ${g(r.cas)} de cáscara + ${g(r.r_t)} de residuos.`;
     if (ETAPAS_PERDIDA.some(([k]) => E.perd[k].modo === 'kg') && r.cao_i > 3 * LAB.cao_i) {
-      txt += ' · Ojo: hay pérdidas fijas en kg y el lote es mucho mayor que el del laboratorio, por eso el rendimiento sube tanto. Para escalar, ponlas en %.';
+      txt += ' · Ojo: las pérdidas están fijas en kg. Para escalar el lote, ponlas en %.';
     }
     aviso.textContent = txt;
     aviso.dataset.estado = 'ok';
@@ -514,9 +512,9 @@ function actualizar() {
   const h1 = $('#h-portada');
   if (hay) {
     if (!h1.querySelector('#h-entrada')) {
-      h1.textContent = 'El viaje de ';
+      h1.textContent = 'Tu lote: ';
       const em = el('em'); em.id = 'h-entrada';
-      h1.append(em, document.createTextNode(' de materia prima'));
+      h1.append(em, document.createTextNode(' de entrada'));
     }
     nd('#h-entrada', r.entradas, 'g');
   } else {

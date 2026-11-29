@@ -24,7 +24,7 @@
 
 <header class="marca">
   <p class="marca__logo"><svg style="color:#D89A55"><use href="#grano"/></svg> QuimicApp</p>
-  <p class="marca__sub">Balance de materia · bean to bar</p>
+  <p class="marca__sub">Química para procesos · Proyecto final · Chocolate artesanal</p>
   <dl class="marca__tira">
     <div><dt>Entra</dt><dd id="chip-entrada">—</dd></div>
     <div><dt>Chocolate</dt><dd id="chip-cf">—</dd></div>
@@ -39,9 +39,8 @@
   <section class="portada" aria-labelledby="h-portada">
     <div>
       <p class="kicker">Lote en curso</p>
-      <h1 id="h-portada">El viaje de <em id="h-entrada">406 g</em> de materia prima</h1>
-      <p class="portada__pie">De lo que entra, una parte se vuelve chocolate y otra se queda en la
-        cáscara, el molino, el bowl y los moldes. Esto es lo que ocurre con tu lote.</p>
+      <h1 id="h-portada">Tu lote: <em id="h-entrada">406 g</em> de entrada</h1>
+      <p class="portada__pie">Cambia un dato y todo se recalcula.</p>
 
       <dl class="cifras">
         <div class="cifra cifra--producto">
@@ -72,7 +71,7 @@
     <figure class="lamina">
       <svg id="sankey" viewBox="0 0 1000 380" role="img"
            aria-label="Diagrama de flujo de la masa: la corriente de cacao se estrecha en cada etapa, con lo que entra y lo que se separa."></svg>
-      <figcaption>Ancho de la corriente ∝ masa. En oliva lo que se añade, en teja lo que se separa.</figcaption>
+      <figcaption>El ancho es la masa. Verde: lo que entra. Rojo: lo que se separa.</figcaption>
     </figure>
   </section>
 
@@ -96,7 +95,7 @@
         <div class="campo">
           <label for="dato" id="dato-label">Cacao sin pelar (kg)</label>
           <input type="number" id="dato" step="0.001" min="0" value="0.151" inputmode="decimal">
-          <p class="ayuda" id="dato-ayuda">Es el único dato que necesitas: lo demás se despeja solo.</p>
+          <p class="ayuda" id="dato-ayuda">Lo demás se calcula solo.</p>
         </div>
         <div class="campo campo--linea">
           <label for="pieza">Masa por pieza</label>
@@ -107,8 +106,8 @@
 
       <fieldset class="grupo">
         <legend>Ingredientes <span>kg por lote</span></legend>
-        <p class="ayuda">Con <strong>proporción</strong>, al escribir una cantidad el lote entero se
-          re-escala para respetar la receta. Con <strong>sólo este</strong>, cambias ese ingrediente y nada más.</p>
+        <p class="ayuda"><strong>Proporción</strong>: re-escala todo el lote.
+          <strong>Sólo este</strong>: cambia nada más ese ingrediente.</p>
         <div id="ingredientes" class="rejilla3"></div>
       </fieldset>
 
@@ -133,7 +132,7 @@
 
       <fieldset class="grupo">
         <legend>Precios</legend>
-        <p class="ayuda">Precio y cantidad a la que corresponde ese precio.</p>
+        <p class="ayuda">El precio y la cantidad que cuesta eso.</p>
         <div id="precios"></div>
       </fieldset>
 
@@ -157,8 +156,7 @@
         <header class="titulo">
           <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Las ocho etapas</span></p>
           <h2 id="h-etapas">Del grano a la tableta</h2>
-          <p>Cada ficha lleva las corrientes reales del lote que tengas puesto. Las etapas sin pesaje
-            intermedio aparecen como paso, no como balance.</p>
+          <p>Las cifras son las de tu lote.</p>
         </header>
         <ol class="cinta" id="cinta"></ol>
       </section>
@@ -186,10 +184,8 @@
       <section class="seccion" aria-labelledby="h-perdidas">
         <header class="titulo">
           <p class="titulo__marca"><svg style="color:var(--teja)"><use href="#grano"/></svg><span>Pérdidas</span></p>
-          <h2 id="h-perdidas">Lo que se queda en el camino</h2>
-          <p>Cada kilogramo que se queda en el molino, en el bowl o en el molde ya se pagó. El costo
-            se reparte entre las corrientes de cada etapa según la masa, así que lo perdido más lo
-            que llega al producto suman exactamente el costo de la materia prima.</p>
+          <h2 id="h-perdidas">Pérdidas por etapa</h2>
+          <p>Lo que se pierde, en gramos y en dinero.</p>
         </header>
         <div class="bloque">
           <div class="barras" id="barras-perdidas"></div>
@@ -222,7 +218,7 @@
       <section class="seccion" aria-labelledby="h-costos">
         <header class="titulo">
           <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Costos</span></p>
-          <h2 id="h-costos">En qué se va el dinero del lote</h2>
+          <h2 id="h-costos">Costos del lote</h2>
         </header>
         <div class="dueto">
           <div class="bloque">
@@ -244,8 +240,7 @@
         <header class="titulo">
           <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Cuestionario</span></p>
           <h2 id="h-preguntas">Banco de preguntas</h2>
-          <p>Pulsa una pregunta: la calculadora carga ese escenario y responde con los números que
-            acaba de calcular.</p>
+          <p>Pulsa una pregunta y se responde con tus datos.</p>
         </header>
         <div class="preguntas" id="preguntas"></div>
         <div class="respuesta" id="respuesta" role="status" aria-live="polite" hidden></div>
@@ -257,8 +252,7 @@
 
 <footer class="pie-pagina">
   <p><strong>QuimicApp</strong> · Química para procesos · O2026</p>
-  <p>Modelo calibrado con el lote del laboratorio: 151 g de cacao, 201 g de azúcar, 5 g de canela
-    y 49 g de aceite de coco → 330 g de chocolate.</p>
+  <p>Calibrado con el lote del laboratorio: 151 g de cacao → 330 g de chocolate.</p>
 </footer>
 
 <script src="vis.js"></script>
