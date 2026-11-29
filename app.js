@@ -46,7 +46,11 @@ const INSUMOS = [
 /* ---------------------------------------------- estado */
 function estadoBase() {
   const perd = {};
-  for (const [k] of ETAPAS_PERDIDA) perd[k] = { modo: 'kg', pct: PCT_LAB[k], kg: KG_LAB[k] };
+  /* Por defecto las pérdidas van en %: con los porcentajes calibrados el lote
+     del laboratorio da exactamente las mismas cifras (16.0 g de cáscara, 3.0,
+     33.0, 10.0 y 14.0 g de residuo) y además escalan al cambiar el lote.
+     El modo kg sigue disponible para dejarlas fijas a mano. */
+  for (const [k] of ETAPAS_PERDIDA) perd[k] = { modo: '%', pct: PCT_LAB[k], kg: KG_LAB[k] };
   const precios = {};
   for (const [k, , p, q, u] of INSUMOS) precios[k] = { p, q, u };
   return {
@@ -209,7 +213,7 @@ const DIAGRAMA = [
 /* ---------------------------------------------- banco de preguntas */
 const todoPct = () => { const p = {}; for (const [k] of ETAPAS_PERDIDA) p[k] = { modo: '%', pct: PCT_LAB[k], kg: KG_LAB[k] }; return p; };
 const todoKg  = () => { const p = {}; for (const [k] of ETAPAS_PERDIDA) p[k] = { modo: 'kg', pct: PCT_LAB[k], kg: KG_LAB[k] }; return p; };
-const LOTE = { modo: 'cacao', dato: LAB.cao_i, perd: todoKg() };
+const LOTE = { modo: 'cacao', dato: LAB.cao_i, perd: todoPct() };
 
 const PREGUNTAS = [
   { q: '¿Cuántos gramos de materia prima se usan en un lote?', p: LOTE,
@@ -635,33 +639,54 @@ function actualizar() {
     : 'No se puede comprobar el balance mientras haya un dato inválido.';
   comp.dataset.estado = hay ? 'ok' : 'error';
 
+  if (preguntaActiva !== null) pintarRespuesta(preguntaActiva, r, hay);
+
   return r;
 }
 
 /* ------------------------------------------------ preguntas */
+/* El escenario se clona antes de usarlo: si no, editar una pérdida mutaría
+   el objeto del banco de preguntas y lo dejaría contaminado para las demás. */
+const clonar = o => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+
 function aplicarPreset(p) {
   E = estadoBase();
-  for (const k of Object.keys(p)) {
-    if (k === 'fact') E.fact = Object.assign({}, E.fact, p.fact);
-    else E[k] = p[k];
+  const copia = clonar(p);
+  for (const k of Object.keys(copia)) {
+    if (k === 'fact') E.fact = Object.assign({}, E.fact, copia.fact);
+    else E[k] = copia[k];
   }
   sincronizarPanel();
 }
 
-function responder(i) {
+/* La pregunta elegida se queda activa: carga su configuración por defecto y,
+   si después cambias cualquier dato del panel, la respuesta se recalcula sola. */
+let preguntaActiva = null;
+
+function pintarRespuesta(i, r, hay) {
   const p = PREGUNTAS[i];
-  aplicarPreset(p.p);
-  const r = actualizar();
   const caja = $('#respuesta');
   caja.textContent = '';
   caja.hidden = false;
   caja.dataset.tipo = p.trampa ? 'trampa' : 'normal';
+  caja.appendChild(el('h3', null, `Pregunta ${i + 1} · ${p.q}`));
+  if (!hay && !p.trampa) {
+    caja.append(el('p', 'valor', '—'),
+                el('p', 'detalle', 'Corrige el dato marcado arriba para ver la respuesta.'));
+    return;
+  }
   const [val, det] = p.a(r);
-  caja.append(el('h3', null, `Pregunta ${i + 1} · ${p.q}`),
-              el('p', 'valor', val),
-              el('p', 'detalle', det));
+  caja.append(el('p', 'valor', val),
+              el('p', 'detalle', det),
+              el('p', 'respuesta__nota', 'Se recalcula sola si cambias cualquier dato del panel.'));
+}
+
+function responder(i) {
+  preguntaActiva = i;
+  aplicarPreset(PREGUNTAS[i].p);
+  actualizar();
   document.querySelectorAll('.pregunta').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-  caja.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+  $('#respuesta').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
 }
 
 /* ------------------------------------------------ arranque */
@@ -689,6 +714,7 @@ for (const [id, campo] of [['#rAz', 'rAz'], ['#rCan', 'rCan'], ['#rAc', 'rAc']])
 $('#venta').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { E.venta = v; actualizar(); } });
 $('#margen').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { E.margen = v / 100; actualizar(); } });
 $('#reiniciar').addEventListener('click', () => {
+  preguntaActiva = null;
   E = estadoBase(); sincronizarPanel(); actualizar();
   $('#respuesta').hidden = true;
   document.querySelectorAll('.pregunta').forEach(b => b.setAttribute('aria-pressed', 'false'));

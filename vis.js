@@ -12,6 +12,8 @@ const sv = (t, attrs) => {
   return n;
 };
 const menosMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* mismo formato de gramos que el resto de la página, con separador de miles */
+const gTxt = v => (v * 1000).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' g';
 const tinta = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 /* ------------------------------------------------ números que suben */
@@ -121,10 +123,10 @@ function sankey(svg, r) {
   /* lo que entra y lo que se separa */
   const RAMAS = [
     { tipo: 'sale',  i: 1, v: r.cas + r.r1, et: 'Cáscara + R₁',
-      detalle: `Cáscara ${(r.cas * 1000).toFixed(1)} g · Residuo R₁ ${(r.r1 * 1000).toFixed(1)} g`,
+      detalle: `Cáscara ${gTxt(r.cas)} · Residuo R₁ ${gTxt(r.r1)}`,
       bx: 300, by: 52, anchor: 'start' },
     { tipo: 'entra', i: 3, v: r.az + r.can, et: 'Azúcar + canela',
-      detalle: `Azúcar ${(r.az * 1000).toFixed(1)} g · Canela ${(r.can * 1000).toFixed(1)} g`,
+      detalle: `Azúcar ${gTxt(r.az)} · Canela ${gTxt(r.can)}`,
       bx: 332, by: 116, anchor: 'end' },
     { tipo: 'sale',  i: 5, v: r.r2, et: 'Residuo R₂', detalle: 'Se queda en el molino',
       bx: 700, by: 52, anchor: 'start' },
@@ -147,7 +149,7 @@ function sankey(svg, r) {
       fill: color, opacity: sale ? '.55' : '.45'
     });
     path.appendChild(sv('title')).textContent =
-      `${ram.et}: ${(ram.v * 1000).toFixed(1)} g · ${ram.detalle}`;
+      `${ram.et}: ${gTxt(ram.v)} · ${ram.detalle}`;
     svg.appendChild(path);
     svg.appendChild(sv('rect', { x: ram.bx - 3.5, y: ram.by, width: 7, height: gr, rx: 2.5, fill: color }));
     const dx = ram.anchor === 'start' ? 11 : -11;
@@ -156,7 +158,7 @@ function sankey(svg, r) {
     t.textContent = ram.et;
     const t2 = sv('text', { x: ram.bx + dx, y: ram.by + 17, class: 'sankey__ramaDato',
                             'text-anchor': ram.anchor, fill: color });
-    t2.textContent = `${(ram.v * 1000).toFixed(1)} g`;
+    t2.textContent = gTxt(ram.v);
     svg.append(t, t2);
   }
 
@@ -174,8 +176,8 @@ function sankey(svg, r) {
     grp.append(t1, t2);
     svg.appendChild(grp);
   };
-  marca(96, r.cao_i, 'Cacao', `${(r.cao_i * 1000).toFixed(1)} g`, 'end', tinta('--cobre'));
-  marca(1020, r.c_f, 'Chocolate', `${(r.c_f * 1000).toFixed(1)} g`, 'start', tinta('--cobre-claro'));
+  marca(96, r.cao_i, 'Cacao', gTxt(r.cao_i), 'end', tinta('--cobre'));
+  marca(1020, r.c_f, 'Chocolate', gTxt(r.c_f), 'start', tinta('--cobre-claro'));
 
   if (!menosMovimiento()) {
     const largo = 1200;

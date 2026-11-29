@@ -368,6 +368,7 @@ select:hover{border-color:var(--cobre)}
 .respuesta h3{font-size:.95rem; color:var(--cacao)}
 .respuesta .valor{font-family:var(--display); font-size:clamp(1.35rem,3vw,1.9rem); color:var(--cacao)}
 .respuesta .detalle{font-size:.88rem; color:var(--tinta-suave); max-width:76ch}
+.respuesta__nota{font-size:.75rem; color:var(--tinta-tenue); font-style:italic}
 .respuesta[data-tipo=trampa]{background:#FBEFEB; border-left-color:var(--teja)}
 .respuesta[data-tipo=trampa] .valor{color:var(--teja); font-size:1.15rem; line-height:1.35}
 
