@@ -3,206 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Balance de materia · Chocolate artesanal</title>
-<meta name="description" content="Calculadora interactiva del balance de materia del proceso de elaboración artesanal de chocolate de cacao.">
+<title>QuimicApp · Balance de materia del chocolate artesanal</title>
+<meta name="description" content="Simulador interactivo del balance de materia y los costos de producción de chocolate artesanal de cacao, etapa por etapa.">
+<meta name="theme-color" content="#2E1B12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="estilos.css">
 <link rel="icon" href="img/8-desmoldado.svg">
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
 
-<header class="cabecera">
-  <div class="cabecera__texto">
-    <p class="kicker">Química para procesos · O2026</p>
-    <h1>Balance de materia del chocolate artesanal</h1>
-    <p class="entradilla">Ocho etapas, tres ingredientes que se suman y cuatro corrientes de residuo.
-      Cambia un dato en el panel y todo el diagrama se recalcula.</p>
-  </div>
-  <p class="cabecera__firma">David Castañeda · Carlos Acosta · Diego Cortes · Anna Lozano · Victoria Harlow</p>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="grano" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="12" rx="10.5" ry="7.4" transform="rotate(-24 12 12)" fill="currentColor"/>
+    <path d="M5 14.5c4.6 2.4 9.4 1.2 13.4-2.6" fill="none" stroke="#2E1B12" stroke-width="1.6" opacity=".45"/>
+  </symbol>
+</svg>
+
+<header class="marca">
+  <p class="marca__logo"><svg style="color:#D89A55"><use href="#grano"/></svg> QuimicApp</p>
+  <p class="marca__sub">Balance de materia · bean to bar</p>
+  <dl class="marca__tira">
+    <div><dt>Entra</dt><dd id="chip-entrada">—</dd></div>
+    <div><dt>Chocolate</dt><dd id="chip-cf">—</dd></div>
+    <div><dt>Rendimiento</dt><dd id="chip-rend">—</dd></div>
+    <div><dt>Costo por pieza</dt><dd id="chip-pieza">—</dd></div>
+  </dl>
 </header>
 
-<main id="contenido" class="disposicion">
+<main id="contenido">
 
-  <!-- ============================ PANEL DE DATOS ============================ -->
-  <form class="panel" id="panel" aria-label="Datos del proceso">
-    <h2 class="panel__titulo">Datos</h2>
+  <!-- ===================================================== portada -->
+  <section class="portada" aria-labelledby="h-portada">
+    <div>
+      <p class="kicker">Lote en curso</p>
+      <h1 id="h-portada">El viaje de <em id="h-entrada">406 g</em> de materia prima</h1>
+      <p class="portada__pie">De lo que entra, una parte se vuelve chocolate y otra se queda en la
+        cáscara, el molino, el bowl y los moldes. Esto es lo que ocurre con tu lote.</p>
 
-    <fieldset class="grupo">
-      <legend>¿Desde dónde calculamos?</legend>
-      <div class="radios" role="radiogroup" aria-label="Modo de cálculo">
-        <label class="radio"><input type="radio" name="modo" value="cacao" checked><span>Desde el cacao</span></label>
-        <label class="radio"><input type="radio" name="modo" value="chocolate"><span>Desde el chocolate</span></label>
-        <label class="radio"><input type="radio" name="modo" value="piezas"><span>Desde las piezas</span></label>
-        <label class="radio"><input type="radio" name="modo" value="presupuesto"><span>Desde el presupuesto</span></label>
-        <label class="radio"><input type="radio" name="modo" value="azucar"><span>Desde el azúcar</span></label>
-        <label class="radio"><input type="radio" name="modo" value="canela"><span>Desde la canela</span></label>
-        <label class="radio"><input type="radio" name="modo" value="aceite"><span>Desde el aceite</span></label>
-      </div>
+      <dl class="cifras">
+        <div class="cifra cifra--producto">
+          <dt class="cifra__et">Chocolate</dt>
+          <dd class="cifra__v" id="k-cf">—</dd>
+          <dd class="cifra__n" id="k-cf-kg">—</dd>
+        </div>
+        <div class="cifra">
+          <dt class="cifra__et">Rendimiento</dt>
+          <dd class="cifra__v" id="k-rend">—</dd>
+          <dd class="cifra__n">chocolate ÷ lo que entra</dd>
+        </div>
+        <div class="cifra">
+          <dt class="cifra__et">Material perdido</dt>
+          <dd class="cifra__v" id="k-perd">—</dd>
+          <dd class="cifra__n" id="k-perd-pct">—</dd>
+        </div>
+        <div class="cifra">
+          <dt class="cifra__et">Dinero perdido</dt>
+          <dd class="cifra__v" id="k-dinero">—</dd>
+          <dd class="cifra__n" id="k-dinero-pct">—</dd>
+        </div>
+      </dl>
 
-      <div class="campo">
-        <label for="dato" id="dato-label">Cacao sin pelar (kg)</label>
-        <input type="number" id="dato" name="dato" step="0.001" min="0" value="0.151" inputmode="decimal">
-        <p class="ayuda" id="dato-ayuda">Es el único dato que necesitas: lo demás se despeja solo.</p>
-      </div>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+    </div>
 
-      <div class="campo">
-        <label for="pieza">Masa de cada chocolate (g)</label>
-        <input type="number" id="pieza" step="0.5" min="0.1" value="25" inputmode="decimal">
-      </div>
-    </fieldset>
+    <figure class="lamina">
+      <svg id="sankey" viewBox="0 0 1000 380" role="img"
+           aria-label="Diagrama de flujo de la masa: la corriente de cacao se estrecha en cada etapa, con lo que entra y lo que se separa."></svg>
+      <figcaption>Ancho de la corriente ∝ masa. En oliva lo que se añade, en teja lo que se separa.</figcaption>
+    </figure>
+  </section>
 
-    <fieldset class="grupo">
-      <legend>Ingredientes <span class="legend-nota">kg por lote</span></legend>
-      <p class="ayuda">Con <strong>proporción</strong>, al escribir una cantidad el lote entero se vuelve a
-        escalar para respetar la receta. Con <strong>sólo este</strong>, cambias ese ingrediente y nada más.</p>
-      <div id="ingredientes" class="perdidas"></div>
-    </fieldset>
+  <div class="lienzo">
 
-    <fieldset class="grupo">
-      <legend>Receta <span class="legend-nota">por kg de cacao pelado</span></legend>
-      <div class="campo campo--linea">
-        <label for="rAz">Azúcar</label>
-        <input type="number" id="rAz" step="0.0001" min="0" value="1.5227">
-        <span class="unidad">kg/kg</span>
-      </div>
-      <div class="campo campo--linea">
-        <label for="rCan">Canela</label>
-        <input type="number" id="rCan" step="0.0001" min="0" value="0.0379">
-        <span class="unidad">kg/kg</span>
-      </div>
-      <div class="campo campo--linea">
-        <label for="rAc">Aceite de coco</label>
-        <input type="number" id="rAc" step="0.0001" min="0" value="0.3712">
-        <span class="unidad">kg/kg</span>
-      </div>
-    </fieldset>
+    <!-- =================================================== panel -->
+    <form class="panel" id="panel" aria-label="Datos del proceso">
+      <h2 class="panel__titulo">Datos <span>tú mandas</span></h2>
 
-    <fieldset class="grupo">
-      <legend>Pérdidas por etapa</legend>
-      <p class="ayuda">En <strong>%</strong> la pérdida crece con el lote; en <strong>kg</strong> se queda fija.</p>
-      <div id="perdidas" class="perdidas"></div>
-    </fieldset>
+      <fieldset class="grupo">
+        <legend>Punto de partida</legend>
+        <div class="radios" role="radiogroup" aria-label="Modo de cálculo">
+          <label class="radio"><input type="radio" name="modo" value="cacao" checked><span>Cacao</span></label>
+          <label class="radio"><input type="radio" name="modo" value="chocolate"><span>Chocolate</span></label>
+          <label class="radio"><input type="radio" name="modo" value="piezas"><span>Piezas</span></label>
+          <label class="radio"><input type="radio" name="modo" value="presupuesto"><span>Presupuesto</span></label>
+          <label class="radio"><input type="radio" name="modo" value="azucar"><span>Azúcar</span></label>
+          <label class="radio"><input type="radio" name="modo" value="canela"><span>Canela</span></label>
+          <label class="radio"><input type="radio" name="modo" value="aceite"><span>Aceite</span></label>
+        </div>
+        <div class="campo">
+          <label for="dato" id="dato-label">Cacao sin pelar (kg)</label>
+          <input type="number" id="dato" step="0.001" min="0" value="0.151" inputmode="decimal">
+          <p class="ayuda" id="dato-ayuda">Es el único dato que necesitas: lo demás se despeja solo.</p>
+        </div>
+        <div class="campo campo--linea">
+          <label for="pieza">Masa por pieza</label>
+          <input type="number" id="pieza" step="0.5" min="0.1" value="25" inputmode="decimal">
+          <span class="unidad">g</span>
+        </div>
+      </fieldset>
 
-    <fieldset class="grupo">
-      <legend>Precios</legend>
-      <p class="ayuda">Escribe el precio y la cantidad a la que corresponde.</p>
-      <div id="precios" class="precios"></div>
-    </fieldset>
+      <fieldset class="grupo">
+        <legend>Ingredientes <span>kg por lote</span></legend>
+        <p class="ayuda">Con <strong>proporción</strong>, al escribir una cantidad el lote entero se
+          re-escala para respetar la receta. Con <strong>sólo este</strong>, cambias ese ingrediente y nada más.</p>
+        <div id="ingredientes" class="rejilla3"></div>
+      </fieldset>
 
-    <fieldset class="grupo">
-      <legend>Venta</legend>
-      <div class="campo campo--linea">
-        <label for="venta">Precio por pieza</label>
-        <input type="number" id="venta" step="0.5" min="0" value="35">
-        <span class="unidad">$</span>
-      </div>
-      <div class="campo campo--linea">
-        <label for="margen">Margen objetivo</label>
-        <input type="number" id="margen" step="1" min="0" value="30">
-        <span class="unidad">%</span>
-      </div>
-    </fieldset>
+      <fieldset class="grupo">
+        <legend>Receta <span>por kg de cacao pelado</span></legend>
+        <div class="campo campo--linea">
+          <label for="rAz">Azúcar</label><input type="number" id="rAz" step="0.0001" min="0" value="1.5227"><span class="unidad">kg/kg</span>
+        </div>
+        <div class="campo campo--linea">
+          <label for="rCan">Canela</label><input type="number" id="rCan" step="0.0001" min="0" value="0.0379"><span class="unidad">kg/kg</span>
+        </div>
+        <div class="campo campo--linea">
+          <label for="rAc">Aceite de coco</label><input type="number" id="rAc" step="0.0001" min="0" value="0.3712"><span class="unidad">kg/kg</span>
+        </div>
+      </fieldset>
 
-    <button type="button" class="boton boton--fantasma" id="reiniciar">Volver al lote del laboratorio</button>
-  </form>
+      <fieldset class="grupo">
+        <legend>Pérdidas por etapa</legend>
+        <p class="ayuda">En <strong>%</strong> la pérdida crece con el lote; en <strong>kg</strong> se queda fija.</p>
+        <div id="perdidas" class="rejilla3"></div>
+      </fieldset>
 
-  <!-- ============================ RESULTADOS ============================ -->
-  <div class="contenido">
+      <fieldset class="grupo">
+        <legend>Precios</legend>
+        <p class="ayuda">Precio y cantidad a la que corresponde ese precio.</p>
+        <div id="precios"></div>
+      </fieldset>
 
-    <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+      <fieldset class="grupo">
+        <legend>Venta</legend>
+        <div class="campo campo--linea">
+          <label for="venta">Precio por pieza</label><input type="number" id="venta" step="0.5" min="0" value="35"><span class="unidad">$</span>
+        </div>
+        <div class="campo campo--linea">
+          <label for="margen">Margen objetivo</label><input type="number" id="margen" step="1" min="0" value="30"><span class="unidad">%</span>
+        </div>
+      </fieldset>
 
-    <section class="tarjetas" aria-label="Resumen del lote">
-      <article class="tarjeta tarjeta--fuerte">
-        <h3>Chocolate terminado</h3>
-        <p class="cifra" id="k-cf">—</p>
-        <p class="pie" id="k-cf-kg">—</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Rendimiento</h3>
-        <p class="cifra" id="k-rend">—</p>
-        <p class="pie">chocolate ÷ masa que entra</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Masa no incorporada</h3>
-        <p class="cifra" id="k-perd">—</p>
-        <p class="pie" id="k-perd-pct">—</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Dinero perdido</h3>
-        <p class="cifra" id="k-dinero">—</p>
-        <p class="pie" id="k-dinero-pct">—</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Piezas completas</h3>
-        <p class="cifra" id="k-piezas">—</p>
-        <p class="pie" id="k-costopieza">—</p>
-      </article>
-    </section>
+      <button type="button" class="boton" id="reiniciar">Volver al lote del laboratorio</button>
+    </form>
 
-    <section class="bloque" aria-labelledby="h-diagrama">
-      <h2 id="h-diagrama">Diagrama de flujo</h2>
-      <p class="bajada">Las cifras de cada corriente son las del lote que tengas puesto en el panel.
-        Las corrientes rojas salen del proceso: cáscara y residuos.</p>
-      <ol class="diagrama" id="diagrama"></ol>
-    </section>
+    <!-- =================================================== columna -->
+    <div class="columna">
 
-    <section class="bloque" aria-labelledby="h-etapas">
-      <h2 id="h-etapas">Balance por etapas</h2>
-      <div class="tabla-envoltura">
-        <table class="tabla">
-          <caption class="visualmente-oculto">Entrada, producto y masa perdida en cada etapa</caption>
-          <thead>
-            <tr><th scope="col">Etapa</th><th scope="col">Entrada</th><th scope="col">Producto que continúa</th>
-                <th scope="col">Masa separada o perdida</th><th scope="col">%</th></tr>
-          </thead>
-          <tbody id="tabla-etapas"></tbody>
-        </table>
-      </div>
-      <p class="comprobacion" id="comprobacion"></p>
-    </section>
+      <section class="seccion" aria-labelledby="h-etapas">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Las ocho etapas</span></p>
+          <h2 id="h-etapas">Del grano a la tableta</h2>
+          <p>Cada ficha lleva las corrientes reales del lote que tengas puesto. Las etapas sin pesaje
+            intermedio aparecen como paso, no como balance.</p>
+        </header>
+        <ol class="cinta" id="cinta"></ol>
+      </section>
 
-    <section class="bloque" aria-labelledby="h-perdidas">
-      <h2 id="h-perdidas">Lo que se pierde, y lo que cuesta</h2>
-      <p class="bajada">Cada kilogramo que se queda en el molino, en el bowl o en el molde ya se pagó.
-        El costo se reparte entre las corrientes de cada etapa según la masa, así que lo perdido más
-        lo que llega al producto suman exactamente el costo de la materia prima.</p>
-      <div class="tabla-envoltura">
-        <table class="tabla">
-          <caption class="visualmente-oculto">Masa perdida y su valor en dinero por etapa</caption>
-          <thead>
-            <tr><th scope="col">Etapa</th><th scope="col">Masa perdida</th><th scope="col">% de su entrada</th>
-                <th scope="col">Costo del kg en ese punto</th><th scope="col">Dinero perdido</th></tr>
-          </thead>
-          <tbody id="tabla-perdidas"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="seccion" aria-labelledby="h-rend">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Rendimiento</span></p>
+          <h2 id="h-rend">A dónde va la materia prima</h2>
+        </header>
+        <div class="dueto">
+          <div class="bloque">
+            <div class="dona"><svg id="dona" viewBox="0 0 220 220" role="img" aria-labelledby="dona-t"></svg></div>
+            <p class="oculto" id="dona-t">Reparto de la masa entre chocolate, cáscara y residuos</p>
+            <ul class="repartos" id="repartos"></ul>
+            <p class="comprobacion" id="comprobacion"></p>
+          </div>
+          <div class="bloque bloque--hondo">
+            <h3>Las piezas que salen</h3>
+            <div class="piezas" id="piezas" role="img" aria-labelledby="piezas-t"></div>
+            <p class="oculto" id="piezas-t">Representación de las piezas completas obtenidas</p>
+          </div>
+        </div>
+      </section>
 
-    <section class="bloque" aria-labelledby="h-costos">
-      <h2 id="h-costos">Costos y venta</h2>
-      <div class="tabla-envoltura">
-        <table class="tabla">
-          <caption class="visualmente-oculto">Desglose de costos del lote</caption>
-          <thead><tr><th scope="col">Concepto</th><th scope="col">Cantidad</th><th scope="col">Costo</th></tr></thead>
-          <tbody id="tabla-costos"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="seccion" aria-labelledby="h-perdidas">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--teja)"><use href="#grano"/></svg><span>Pérdidas</span></p>
+          <h2 id="h-perdidas">Lo que se queda en el camino</h2>
+          <p>Cada kilogramo que se queda en el molino, en el bowl o en el molde ya se pagó. El costo
+            se reparte entre las corrientes de cada etapa según la masa, así que lo perdido más lo
+            que llega al producto suman exactamente el costo de la materia prima.</p>
+        </header>
+        <div class="bloque">
+          <div class="barras" id="barras-perdidas"></div>
+        </div>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <caption class="oculto">Masa perdida y su valor en dinero por etapa</caption>
+            <thead><tr><th scope="col">Etapa</th><th scope="col">Masa perdida</th><th scope="col">% de su entrada</th>
+              <th scope="col">Costo del kg ahí</th><th scope="col">Dinero perdido</th></tr></thead>
+            <tbody id="tabla-perdidas"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="bloque" aria-labelledby="h-preguntas">
-      <h2 id="h-preguntas">Banco de preguntas</h2>
-      <p class="bajada">Pulsa una pregunta: la calculadora carga ese escenario y responde con los números que acaba de calcular.</p>
-      <div class="preguntas" id="preguntas"></div>
-      <div class="respuesta" id="respuesta" role="status" aria-live="polite" hidden></div>
-    </section>
+      <section class="seccion" aria-labelledby="h-balance">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Balance</span></p>
+          <h2 id="h-balance">Entrada y salida de cada etapa</h2>
+        </header>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <caption class="oculto">Entrada, producto y masa perdida en cada etapa</caption>
+            <thead><tr><th scope="col">Etapa</th><th scope="col">Entrada</th><th scope="col">Producto que continúa</th>
+              <th scope="col">Masa separada o perdida</th><th scope="col">%</th></tr></thead>
+            <tbody id="tabla-etapas"></tbody>
+          </table>
+        </div>
+      </section>
 
+      <section class="seccion" aria-labelledby="h-costos">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Costos</span></p>
+          <h2 id="h-costos">En qué se va el dinero del lote</h2>
+        </header>
+        <div class="dueto">
+          <div class="bloque">
+            <h3>Reparto del costo</h3>
+            <div id="apilada-costos"></div>
+            <p class="bloque__pie" id="costo-resumen"></p>
+          </div>
+          <div class="tabla-envoltura">
+            <table class="tabla">
+              <caption class="oculto">Desglose de costos del lote</caption>
+              <thead><tr><th scope="col">Concepto</th><th scope="col">Cantidad</th><th scope="col">Costo</th></tr></thead>
+              <tbody id="tabla-costos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion" aria-labelledby="h-preguntas">
+        <header class="titulo">
+          <p class="titulo__marca"><svg style="color:var(--cobre)"><use href="#grano"/></svg><span>Cuestionario</span></p>
+          <h2 id="h-preguntas">Banco de preguntas</h2>
+          <p>Pulsa una pregunta: la calculadora carga ese escenario y responde con los números que
+            acaba de calcular.</p>
+        </header>
+        <div class="preguntas" id="preguntas"></div>
+        <div class="respuesta" id="respuesta" role="status" aria-live="polite" hidden></div>
+      </section>
+
+    </div>
   </div>
 </main>
 
 <footer class="pie-pagina">
-  <p>Modelo afín calibrado con el lote del laboratorio: 151 g de cacao, 201 g de azúcar, 5 g de canela y 49 g de aceite de coco → 330 g de chocolate.</p>
+  <p><strong>QuimicApp</strong> · Química para procesos · O2026</p>
+  <p>Modelo calibrado con el lote del laboratorio: 151 g de cacao, 201 g de azúcar, 5 g de canela
+    y 49 g de aceite de coco → 330 g de chocolate.</p>
 </footer>
 
+<script src="vis.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

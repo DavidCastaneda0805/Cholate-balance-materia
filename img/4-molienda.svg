@@ -1,17 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
-  <rect width="400" height="280" rx="18" fill="#F7EFE3"/>
-  <ellipse cx="200" cy="240" rx="150" ry="14" fill="#EBD9BE"/>
-  <path d="M112 44 h176 l-34 56 h-108 z" fill="#8E8E96" stroke="#5A5A62" stroke-width="4"/>
-  <g stroke="#3B2219" stroke-width="2.5">
-    <ellipse cx="160" cy="58" rx="16" ry="11" fill="#5B361F"/>
-    <ellipse cx="206" cy="52" rx="16" ry="11" fill="#6B4226"/>
-    <ellipse cx="248" cy="60" rx="15" ry="10" fill="#4A2A17"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img">
+  <defs>
+    <clipPath id="g4"><rect width="400" height="280" rx="20"/></clipPath>
+    <radialGradient id="g4luz" cx=".3" cy=".2" r=".9">
+      <stop offset="0" stop-color="#FDF8F0"/><stop offset="1" stop-color="#EFE2CE"/>
+    </radialGradient>
+    <linearGradient id="g4piedra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9A8B0"/><stop offset="1" stop-color="#6E6D76"/>
+    </linearGradient>
+    <linearGradient id="g4rodillo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C3C2C9"/><stop offset=".5" stop-color="#8E8D95"/><stop offset="1" stop-color="#5E5D65"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#g4)">
+    <rect width="400" height="280" fill="url(#g4luz)"/>
+    <circle cx="196" cy="156" r="116" fill="#E6D5BB" opacity=".45"/>
+
+    <!-- granos esperando -->
+    <g stroke="#33190F" stroke-width="2.2">
+      <ellipse cx="60" cy="86" rx="19" ry="13" fill="#6B4226" transform="rotate(-14 60 86)"/>
+      <ellipse cx="92" cy="66" rx="16" ry="11" fill="#8A5A33" transform="rotate(12 92 66)"/>
+      <ellipse cx="38" cy="60" rx="14" ry="10" fill="#4A2A17" transform="rotate(-4 38 60)"/>
+    </g>
+    <!-- azucar y canela -->
+    <g>
+      <path d="M312 50 h50 l-7 30 h-36 z" fill="#F8F1E6" stroke="#D3BE9D" stroke-width="2.2"/>
+      <g fill="#FFFFFF" stroke="#D3BE9D" stroke-width="1.2">
+        <rect x="320" y="58" width="7" height="7" rx="1.6" transform="rotate(16 323 61)"/>
+        <rect x="334" y="62" width="6" height="6" rx="1.4" transform="rotate(-10 337 65)"/>
+        <rect x="343" y="56" width="7" height="7" rx="1.6" transform="rotate(26 346 59)"/>
+      </g>
+      <g transform="rotate(-16 344 104)">
+        <rect x="320" y="95" width="50" height="16" rx="8" fill="#9C3C26"/>
+        <rect x="320" y="95" width="50" height="7" rx="3.5" fill="#B9553C" opacity=".8"/>
+        <path d="M332 95 v16 M344 95 v16 M356 95 v16" stroke="#7A2C1C" stroke-width="1.6" opacity=".7"/>
+      </g>
+    </g>
+
+    <!-- rodillo (mano del metate), arriba -->
+    <g transform="rotate(-7 200 112)">
+      <rect x="86" y="96" width="228" height="32" rx="16" fill="url(#g4rodillo)"/>
+      <rect x="92" y="100" width="216" height="9" rx="4.5" fill="#DDDCE2" opacity=".6"/>
+      <circle cx="98" cy="112" r="14" fill="#75747C"/>
+      <circle cx="302" cy="112" r="14" fill="#75747C"/>
+      <path d="M120 126 q40 8 86 6 q50 -3 88 -8" stroke="#4A2A17" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+    </g>
+
+    <!-- piedra de moler -->
+    <ellipse cx="200" cy="254" rx="152" ry="15" fill="#D9C4A4" opacity=".6"/>
+    <path d="M56 176 l20 -16 h248 l20 16 z" fill="#B7B6BD"/>
+    <path d="M56 176 h288 v30 a16 16 0 0 1 -16 16 H72 a16 16 0 0 1 -16 -16 z" fill="url(#g4piedra)"/>
+    <path d="M56 196 h288 v10 a16 16 0 0 1 -16 16 H72 a16 16 0 0 1 -16 -16 z" fill="#5A595F" opacity=".45"/>
+    <g stroke="#8A8990" stroke-width="2" opacity=".6">
+      <path d="M92 184 h40"/><path d="M160 188 h54"/><path d="M248 183 h46"/>
+    </g>
+    <path d="M86 222 l-10 32 h22 l5 -32 z" fill="#4C4B52"/>
+    <path d="M314 222 l10 32 h-22 l-5 -32 z" fill="#4C4B52"/>
+
+    <!-- pasta de cacao sobre la piedra -->
+    <path d="M94 176 q28 -22 60 -12 q34 11 66 -2 q32 -12 62 6 l8 8 H88 z" fill="#4A2A17"/>
+    <path d="M94 176 q28 -22 60 -12 q34 11 66 -2 q32 -12 62 6 l4 4 q-30 -14 -62 -2 q-34 13 -68 2 q-32 -10 -58 12 z" fill="#7A4D2B" opacity=".75"/>
+    <path d="M118 168 q24 -11 46 -3" stroke="#A86F3F" stroke-width="3.5" fill="none" opacity=".6" stroke-linecap="round"/>
+    <path d="M224 170 q26 -10 48 -1" stroke="#A86F3F" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
   </g>
-  <rect x="146" y="100" width="108" height="56" rx="10" fill="#6B6B71" stroke="#44444B" stroke-width="4"/>
-  <circle cx="200" cy="128" r="17" fill="#C1803F" stroke="#8C5520" stroke-width="4"/>
-  <path d="M200 111 v34 M183 128 h34" stroke="#8C5520" stroke-width="4"/>
-  <path d="M188 156 q-6 26 4 42 q10 16 20 0 q10 -18 2 -42 z" fill="#4A2A17"/>
-  <path d="M118 198 h164 a82 46 0 0 1 -164 0 z" fill="#F2E3C9" stroke="#C9B48E" stroke-width="4"/>
-  <path d="M130 200 h140 a70 30 0 0 1 -140 0 z" fill="#4A2A17"/>
-  <ellipse cx="176" cy="206" rx="16" ry="5" fill="#6B4226" opacity=".85"/>
 </svg>

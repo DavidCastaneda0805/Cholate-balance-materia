@@ -1,23 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
-  <rect width="400" height="280" rx="18" fill="#F7EFE3"/>
-  <ellipse cx="200" cy="236" rx="152" ry="16" fill="#EBD9BE"/>
-  <g transform="translate(118 118)">
-    <path d="M0 0 a44 32 0 0 1 -72 -26 a44 32 0 0 1 72 -16 z" fill="#4A2A17" stroke="#2A1A12" stroke-width="3" transform="rotate(-24)"/>
-    <ellipse cx="6" cy="22" rx="42" ry="30" fill="#8A5A33" stroke="#3B2219" stroke-width="3"/>
-    <path d="M-28 16 q30 14 62 2" stroke="#2A1A12" stroke-width="2.5" fill="none" opacity=".5"/>
-  </g>
-  <g fill="#4A2A17" stroke="#2A1A12" stroke-width="2.5">
-    <path d="M232 70 q26 -16 44 4 q-24 14 -44 -4 z"/>
-    <path d="M276 116 q28 -12 42 10 q-26 10 -42 -10 z"/>
-    <path d="M226 150 q24 -18 44 0 q-22 16 -44 0 z"/>
-  </g>
-  <g stroke="#C1803F" stroke-width="3" fill="none" stroke-dasharray="6 7" opacity=".8">
-    <path d="M170 110 q46 -44 96 -36"/><path d="M174 126 q54 -8 104 6"/><path d="M168 142 q40 20 90 12"/>
-  </g>
-  <g stroke="#3B2219" stroke-width="2.5">
-    <path d="M150 210 l22 -8 l10 16 l-18 10 z" fill="#6B4226"/>
-    <path d="M186 216 l20 -10 l12 14 l-16 12 z" fill="#7A4D2B"/>
-    <path d="M222 206 l20 -6 l8 16 l-20 8 z" fill="#5B361F"/>
-    <path d="M258 216 l18 -8 l10 14 l-18 8 z" fill="#6B4226"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img">
+  <defs>
+    <clipPath id="g3"><rect width="400" height="280" rx="20"/></clipPath>
+    <radialGradient id="g3luz" cx=".28" cy=".22" r=".9">
+      <stop offset="0" stop-color="#FDF8F0"/><stop offset="1" stop-color="#EFE2CE"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#g3)">
+    <rect width="400" height="280" fill="url(#g3luz)"/>
+    <circle cx="128" cy="124" r="92" fill="#E6D5BB" opacity=".55"/>
+    <!-- grano abierto, mitades -->
+    <g transform="translate(0 6)">
+      <ellipse cx="128" cy="214" rx="86" ry="13" fill="#D9C4A4" opacity=".6"/>
+      <!-- mitad de cascara, volteada -->
+      <g transform="rotate(-22 76 128)">
+        <path d="M76 86 a46 34 0 0 1 0 84 a30 34 0 0 1 0 -84 z" fill="#3C210F"/>
+        <path d="M76 92 a40 29 0 0 1 0 72 a25 29 0 0 1 0 -72 z" fill="#6B4226"/>
+        <path d="M76 98 a34 24 0 0 1 0 60 a21 24 0 0 1 0 -60 z" fill="#8A5A33" opacity=".7"/>
+      </g>
+      <!-- nib grande -->
+      <g transform="rotate(12 150 134)">
+        <ellipse cx="150" cy="134" rx="48" ry="36" fill="#7A4D2B"/>
+        <path d="M110 120 a48 36 0 0 1 72 -12 a48 36 0 0 1 -72 12 z" fill="#9C6A3E" opacity=".8"/>
+        <ellipse cx="150" cy="134" rx="48" ry="36" fill="none" stroke="#33190F" stroke-width="3"/>
+        <path d="M112 132 q38 18 76 4" stroke="#33190F" stroke-width="2.4" fill="none" opacity=".55"/>
+        <path d="M126 112 q26 -10 48 -2" stroke="#C08A56" stroke-width="3" fill="none" opacity=".5"/>
+      </g>
+    </g>
+    <!-- cascaras volando, con trazos de movimiento -->
+    <g stroke="#C9B9A2" stroke-width="2.4" fill="none" stroke-dasharray="7 8" opacity=".9">
+      <path d="M208 104 q48 -46 102 -34"/><path d="M212 128 q56 -10 108 8"/><path d="M204 152 q44 24 96 16"/>
+    </g>
+    <g stroke="#2A1509" stroke-width="2.4">
+      <g transform="rotate(-18 318 76)">
+        <path d="M296 76 q24 -20 46 -2 q-22 20 -46 2 z" fill="#3C210F"/>
+        <path d="M302 74 q20 -14 34 -2" stroke="#8A5A33" stroke-width="2" fill="none" opacity=".8"/>
+      </g>
+      <g transform="rotate(10 332 140)">
+        <path d="M310 140 q26 -18 46 2 q-24 18 -46 -2 z" fill="#4A2A17"/>
+        <path d="M316 138 q20 -12 34 0" stroke="#8A5A33" stroke-width="2" fill="none" opacity=".7"/>
+      </g>
+      <g transform="rotate(22 310 196)">
+        <path d="M288 196 q24 -18 44 0 q-22 18 -44 0 z" fill="#3C210F"/>
+      </g>
+    </g>
+    <!-- nibs limpios abajo -->
+    <g stroke="#33190F" stroke-width="2.4">
+      <path d="M150 234 l24 -9 l11 17 l-20 11 z" fill="#8A5A33"/>
+      <path d="M190 240 l22 -11 l13 15 l-18 13 z" fill="#6B4226"/>
+      <path d="M230 230 l22 -7 l9 17 l-22 9 z" fill="#5B361F"/>
+      <path d="M268 240 l20 -9 l11 15 l-20 9 z" fill="#7A4D2B"/>
+    </g>
   </g>
 </svg>

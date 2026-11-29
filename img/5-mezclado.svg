@@ -1,20 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
-  <rect width="400" height="280" rx="18" fill="#F7EFE3"/>
-  <g fill="#FFFFFF" stroke="#D8C9AE" stroke-width="1.5">
-    <rect x="96" y="40" width="9" height="9" rx="2" transform="rotate(18 100 44)"/>
-    <rect x="124" y="66" width="8" height="8" rx="2" transform="rotate(-12 128 70)"/>
-    <rect x="108" y="92" width="9" height="9" rx="2" transform="rotate(26 112 96)"/>
-  </g>
-  <g transform="rotate(-24 270 70)">
-    <rect x="236" y="54" width="86" height="26" rx="13" fill="#A8432B" stroke="#7E2E1C" stroke-width="3"/>
-    <path d="M250 54 v26 M266 54 v26 M282 54 v26 M298 54 v26" stroke="#7E2E1C" stroke-width="2" opacity=".6"/>
-  </g>
-  <path d="M322 112 q-16 20 -2 32 q12 10 20 -2 q8 -14 -6 -30 z" fill="#F6E7B8" stroke="#D9C071" stroke-width="3"/>
-  <path d="M86 150 h228 a114 72 0 0 1 -228 0 z" fill="#F2E3C9" stroke="#C9B48E" stroke-width="5"/>
-  <path d="M100 152 h200 a100 44 0 0 1 -200 0 z" fill="#5B361F"/>
-  <path d="M118 160 q40 22 82 6 q40 -16 82 4" stroke="#8A5A33" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
-  <g transform="rotate(22 240 150)">
-    <rect x="232" y="56" width="16" height="96" rx="8" fill="#C1803F" stroke="#8C5520" stroke-width="3"/>
-    <path d="M226 148 h28 v34 a14 14 0 0 1 -28 0 z" fill="#8E8E96" stroke="#5A5A62" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img">
+  <defs>
+    <clipPath id="g5"><rect width="400" height="280" rx="20"/></clipPath>
+    <clipPath id="g5pool"><ellipse cx="196" cy="156" rx="108" ry="25"/></clipPath>
+    <radialGradient id="g5luz" cx=".3" cy=".2" r=".9">
+      <stop offset="0" stop-color="#FDF8F0"/><stop offset="1" stop-color="#EFE2CE"/>
+    </radialGradient>
+    <linearGradient id="g5bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8F1E6"/><stop offset=".55" stop-color="#E7D6BC"/><stop offset="1" stop-color="#CBB391"/>
+    </linearGradient>
+    <radialGradient id="g5choc" cx=".36" cy=".3" r=".85">
+      <stop offset="0" stop-color="#8A5A33"/><stop offset=".6" stop-color="#5B361F"/><stop offset="1" stop-color="#33190F"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#g5)">
+    <rect width="400" height="280" fill="url(#g5luz)"/>
+    <circle cx="196" cy="150" r="120" fill="#E6D5BB" opacity=".45"/>
+
+    <!-- azucar cayendo -->
+    <g fill="#FFFFFF" stroke="#D3BE9D" stroke-width="1.3">
+      <rect x="86" y="30" width="10" height="10" rx="2.2" transform="rotate(18 91 35)"/>
+      <rect x="112" y="58" width="9" height="9" rx="2" transform="rotate(-12 116 62)"/>
+      <rect x="94" y="88" width="10" height="10" rx="2.2" transform="rotate(26 99 93)"/>
+      <rect x="124" y="104" width="8" height="8" rx="1.8" transform="rotate(8 128 108)"/>
+    </g>
+    <!-- rama de canela -->
+    <g transform="rotate(-24 322 56)">
+      <rect x="286" y="42" width="78" height="26" rx="13" fill="#9C3C26"/>
+      <rect x="286" y="42" width="78" height="11" rx="5.5" fill="#B9553C" opacity=".75"/>
+      <path d="M300 42 v26 M316 42 v26 M332 42 v26 M348 42 v26" stroke="#7A2C1C" stroke-width="1.8" opacity=".65"/>
+      <ellipse cx="364" cy="55" rx="6" ry="13" fill="#7A2C1C"/>
+    </g>
+    <!-- gota de aceite -->
+    <g>
+      <path d="M344 104 q-15 19 -2 31 q12 10 19 -2 q8 -14 -6 -29 z" fill="#F3E3B4" stroke="#CDB262" stroke-width="2.4"/>
+      <path d="M341 121 q-2 8 4 13" stroke="#FFFBEA" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- bowl -->
+    <ellipse cx="196" cy="252" rx="120" ry="13" fill="#D9C4A4" opacity=".6"/>
+    <path d="M76 156 a120 76 0 0 0 240 0 z" fill="url(#g5bowl)"/>
+    <path d="M196 232 a120 76 0 0 0 120 -76 a120 50 0 0 1 -120 76 z" fill="#BCA384" opacity=".5"/>
+    <ellipse cx="196" cy="156" rx="120" ry="28" fill="#F8F1E6"/>
+    <ellipse cx="196" cy="156" rx="120" ry="28" fill="none" stroke="#C3AC89" stroke-width="3"/>
+    <ellipse cx="196" cy="156" rx="108" ry="25" fill="url(#g5choc)"/>
+
+    <!-- remolino dentro del chocolate -->
+    <g clip-path="url(#g5pool)" fill="none" stroke-linecap="round">
+      <path d="M100 158 q40 20 94 10 q52 -12 108 4" stroke="#A86F3F" stroke-width="7" opacity=".85"/>
+      <path d="M118 148 q36 -14 74 -6 q40 8 74 -4" stroke="#C08A56" stroke-width="5" opacity=".5"/>
+      <ellipse cx="150" cy="146" rx="22" ry="6" fill="#F0C98A" opacity=".3" stroke="none"/>
+    </g>
+
+    <!-- cuchara de madera -->
+    <g transform="rotate(32 228 150)">
+      <rect x="220" y="36" width="15" height="112" rx="7.5" fill="#B06C2E"/>
+      <rect x="220" y="36" width="6" height="112" rx="3" fill="#D89A55" opacity=".65"/>
+      <path d="M214 144 h27 v34 a13.5 17 0 0 1 -27 0 z" fill="#C98B4B"/>
+      <path d="M218 148 h19 v24 a9.5 12 0 0 1 -19 0 z" fill="#4A2A17" opacity=".8"/>
+    </g>
+    <path d="M250 128 q14 -8 20 -22" stroke="#C3AC89" stroke-width="2.2" fill="none" opacity=".5" stroke-linecap="round"/>
   </g>
 </svg>

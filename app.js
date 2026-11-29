@@ -318,14 +318,25 @@ const PREGUNTAS = [
              `Todo se re-escala: ${kg(r.cao_i)} de cacao, ${kg(r.can)} de canela y ${kg(r.ac)} de aceite. Si en vez de eso pones el azúcar en «sólo este», los demás ingredientes no se mueven y lo que cambia es la receta.`] }
 ];
 
-/* ---------------------------------------------- interfaz */
+/* ============================================================
+   INTERFAZ
+   El motor de arriba no se toca: aquí sólo se pinta lo que
+   devuelve resolver() y se recogen los datos del usuario.
+   ============================================================ */
 const $ = s => document.querySelector(s);
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+FMT.g   = v => nf(v * 1000, 1) + ' g';
+FMT.kg  = v => nf(v, 3) + ' kg';
+FMT.kg4 = v => nf(v, 4) + ' kg';
+FMT.mxn = v => mxn(v);
+FMT.pct = v => pct(v);
+FMT.int = v => nf(Math.round(v), 0);
 
 const ETIQUETA_DATO = {
   cacao:       ['Cacao sin pelar (kg)', 'Es el único dato que necesitas: lo demás se despeja solo.'],
   chocolate:   ['Chocolate terminado que quiero (kg)', 'El motor despeja hacia atrás cuánta materia prima hace falta.'],
-  piezas:      ['Número de chocolates', 'Usa también la masa por pieza de abajo.'],
+  piezas:      ['Número de chocolates', 'Usa también la masa por pieza de arriba.'],
   presupuesto: ['Presupuesto para materia prima ($)', 'Sólo cuenta el costo de ingredientes, no el empaque ni la luz.'],
   azucar:      ['Azúcar del lote (kg)', 'El lote entero se escala para que la receta siga igual.'],
   canela:      ['Canela del lote (kg)', 'El lote entero se escala para que la receta siga igual.'],
@@ -333,12 +344,47 @@ const ETIQUETA_DATO = {
 };
 const CLAVE_MODO = { azucar: 'az', canela: 'can', aceite: 'ac' };
 const INGREDIENTES = [['az', 'Azúcar', 'azucar'], ['can', 'Canela', 'canela'], ['ac', 'Aceite de coco', 'aceite']];
+const ETAPAS_PASO = new Set([2, 6, 7]);
 
+/* ------------------------------------------------ construcción */
 function construirPanel() {
-  const cont = $('#perdidas');
-  cont.textContent = '';
+  const ci = $('#ingredientes');
+  for (const [k, nombre, modoNombre] of INGREDIENTES) {
+    const fila = el('div');
+    const id = 'ing-' + k;
+    const lab = el('label', null, nombre); lab.htmlFor = id;
+    const inp = el('input'); inp.type = 'number'; inp.id = id; inp.step = '0.001'; inp.min = '0';
+    const sel = el('select'); sel.id = 'ingm-' + k;
+    sel.setAttribute('aria-label', 'Cómo se calcula el ' + nombre.toLowerCase());
+    for (const [v, t] of [['prop', 'proporción'], ['fija', 'sólo este']]) {
+      const o = el('option', null, t); o.value = v; sel.appendChild(o);
+    }
+    sel.addEventListener('change', () => {
+      /* el lote no debe saltar al cambiar de modo: se congela la cantidad
+         que el ingrediente tiene ahora mismo y el tamaño de lote actual */
+      const previo = resolver(E);
+      if (sel.value === 'fija' && isFinite(previo[k]) && previo[k] >= 0) E.ing[k].kg = previo[k];
+      E.ing[k].modo = sel.value;
+      if (sel.value === 'fija' && E.modo === modoNombre && isFinite(previo.cao_i)) {
+        E.modo = 'cacao';
+        E.dato = +previo.cao_i.toFixed(6);
+      }
+      sincronizarPanel(); actualizar();
+    });
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value);
+      if (!isFinite(v)) return;
+      if (E.ing[k].modo === 'fija') E.ing[k].kg = v;
+      else { E.modo = modoNombre; E.dato = v; sincronizarPanel(); }
+      actualizar();
+    });
+    fila.append(lab, inp, sel);
+    ci.appendChild(fila);
+  }
+
+  const cp = $('#perdidas');
   for (const [k, nombre] of ETAPAS_PERDIDA) {
-    const fila = el('div', 'perdida');
+    const fila = el('div');
     const id = 'p-' + k;
     const lab = el('label', null, nombre); lab.htmlFor = id;
     const inp = el('input'); inp.type = 'number'; inp.id = id; inp.step = '0.001'; inp.min = '0';
@@ -353,75 +399,40 @@ function construirPanel() {
       actualizar();
     });
     fila.append(lab, inp, sel);
-    cont.appendChild(fila);
+    cp.appendChild(fila);
   }
 
-  const ci = $('#ingredientes');
-  ci.textContent = '';
-  for (const [k, nombre, modoNombre] of INGREDIENTES) {
-    const fila = el('div', 'perdida');
-    const id = 'ing-' + k;
-    const lab = el('label', null, nombre); lab.htmlFor = id;
-    const inp = el('input'); inp.type = 'number'; inp.id = id; inp.step = '0.001'; inp.min = '0';
-    const sel = el('select'); sel.id = 'ingm-' + k;
-    sel.setAttribute('aria-label', 'Cómo se calcula el ' + nombre.toLowerCase());
-    for (const [v, t] of [['prop', 'proporción'], ['fija', 'sólo este']]) {
-      const o = el('option', null, t); o.value = v; sel.appendChild(o);
-    }
-    sel.addEventListener('change', () => {
-      E.ing[k].modo = sel.value;
-      if (sel.value === 'fija' && E.modo === modoNombre) { E.modo = 'cacao'; E.dato = resolver(E).cao_i; }
-      sincronizarPanel(); actualizar();
-    });
-    inp.addEventListener('input', () => {
-      const v = parseFloat(inp.value);
-      if (!isFinite(v)) return;
-      if (E.ing[k].modo === 'fija') { E.ing[k].kg = v; }
-      else { E.modo = modoNombre; E.dato = v; sincronizarPanel(); }
-      actualizar();
-    });
-    fila.append(lab, inp, sel);
-    ci.appendChild(fila);
-  }
-
-  const cp = $('#precios');
-  cp.textContent = '';
+  const pr = $('#precios');
   for (const [k, nombre, , , u] of INSUMOS) {
     const fila = el('div', 'precio');
-    const id = 'pr-' + k;
-    const lab = el('label', null, nombre); lab.htmlFor = id;
-    const inp = el('input'); inp.type = 'number'; inp.id = id; inp.step = '0.5'; inp.min = '0';
+    const lab = el('label', null, nombre); lab.htmlFor = 'pr-' + k;
+    const inp = el('input'); inp.type = 'number'; inp.id = 'pr-' + k; inp.step = '0.5'; inp.min = '0';
     inp.setAttribute('aria-label', 'Precio de ' + nombre.toLowerCase());
     const cant = el('input'); cant.type = 'number'; cant.id = 'q-' + k; cant.step = '0.1'; cant.min = '0.0001';
-    cant.setAttribute('aria-label', 'Cantidad de ' + nombre.toLowerCase() + ' a la que corresponde ese precio, en ' + u);
-    cant.title = 'Cantidad en ' + u;
+    cant.setAttribute('aria-label', 'Cantidad de ' + nombre.toLowerCase() + ' a la que corresponde el precio, en ' + u);
     inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (isFinite(v)) { E.precios[k].p = v; actualizar(); } });
     cant.addEventListener('input', () => { const v = parseFloat(cant.value); if (isFinite(v) && v > 0) { E.precios[k].q = v; actualizar(); } });
-    fila.append(lab, inp, cant);
-    const por = el('span', 'por', 'por ' + u);
-    fila.appendChild(por);
-    fila.style.gridTemplateColumns = '1fr 84px 66px';
-    cp.appendChild(fila);
-    por.style.gridColumn = '2 / -1';
-    por.style.textAlign = 'right';
+    fila.append(lab, inp, cant, el('span', 'por', 'precio · cantidad en ' + u));
+    pr.appendChild(fila);
   }
 
-  const diag = $('#diagrama');
+  const cinta = $('#cinta');
   for (const et of DIAGRAMA) {
-    const li = el('li', 'etapa');
-    li.id = 'etapa-' + et.n;
-    const cab = el('div', 'etapa__cabeza');
-    cab.append(el('span', 'etapa__num', String(et.n)), el('h3', null, et.t));
+    const li = el('li', 'etapa' + (ETAPAS_PASO.has(et.n) ? ' etapa--paso' : ''));
+    const fig = el('div', 'etapa__fig');
     const img = el('img');
     img.src = et.img; img.alt = 'Ilustración de la etapa de ' + et.t.toLowerCase();
-    img.width = 400; img.height = 280; img.loading = 'lazy';
-    li.append(cab, img);
+    img.width = 400; img.height = 280; img.loading = 'lazy'; img.decoding = 'async';
+    fig.append(img, el('span', 'etapa__num', String(et.n)));
+    const cuerpo = el('div', 'etapa__cuerpo');
+    cuerpo.appendChild(el('h3', null, et.t));
     const caja = el('div', 'etapa__flujos');
-    caja.style.display = 'grid'; caja.style.gap = '6px';
-    li.appendChild(caja);
-    if (et.nota) li.appendChild(el('p', 'etapa__nota', et.nota));
-    diag.appendChild(li);
+    cuerpo.appendChild(caja);
+    if (et.nota) cuerpo.appendChild(el('p', 'etapa__nota', et.nota));
+    li.append(fig, cuerpo);
+    cinta.appendChild(li);
     et._caja = caja;
+    et._filas = null;
   }
 
   const cq = $('#preguntas');
@@ -440,8 +451,8 @@ function sincronizarPanel() {
   const [etq, ayuda] = ETIQUETA_DATO[E.modo];
   $('#dato-label').textContent = etq;
   $('#dato-ayuda').textContent = ayuda;
-  $('#dato').value = E.dato;
-  $('#dato').step = E.modo === 'cacao' || E.modo === 'chocolate' ? '0.001' : '1';
+  if (document.activeElement !== $('#dato')) $('#dato').value = E.dato;
+  $('#dato').step = (E.modo === 'piezas' || E.modo === 'presupuesto') ? '1' : '0.001';
   $('#pieza').value = E.piezaG;
   $('#rAz').value = +E.rAz.toFixed(4);
   $('#rCan').value = +E.rCan.toFixed(4);
@@ -461,17 +472,28 @@ function sincronizarPanel() {
   }
 }
 
+/* ------------------------------------------------ pintado */
+function filaTabla(cuerpo, encabezado, celdas, clase) {
+  const tr = el('tr', clase || null);
+  const th = el('th', null, encabezado); th.scope = 'row';
+  tr.appendChild(th);
+  for (const c of celdas) tr.appendChild(el('td', null, c));
+  cuerpo.appendChild(tr);
+  return tr;
+}
+
 function actualizar() {
   const r = resolver(E);
+  const hay = !r.error;
 
+  /* --- aviso --- */
   const aviso = $('#aviso');
   if (r.error) {
     aviso.textContent = '⚠ ' + r.error;
     aviso.dataset.estado = 'error';
   } else {
     let txt = `✔ El balance cierra: entran ${g(r.entradas)} y salen ${g(r.c_f)} de chocolate, ${g(r.cas)} de cáscara y ${g(r.r_t)} de residuos.`;
-    const hayFijas = ETAPAS_PERDIDA.some(([k]) => E.perd[k].modo === 'kg');
-    if (hayFijas && r.cao_i > 3 * LAB.cao_i) {
+    if (ETAPAS_PERDIDA.some(([k]) => E.perd[k].modo === 'kg') && r.cao_i > 3 * LAB.cao_i) {
       txt += ' · Ojo: hay pérdidas fijas en kg y el lote es mucho mayor que el del laboratorio, por eso el rendimiento sube tanto. Para escalar, ponlas en %.';
     }
     aviso.textContent = txt;
@@ -479,93 +501,118 @@ function actualizar() {
   }
   $('#dato').setAttribute('aria-invalid', r.error && E.dato < 0 ? 'true' : 'false');
 
-  const hay = !r.error;
-  $('#k-cf').textContent = hay ? g(r.c_f) : '—';
-  $('#k-cf-kg').textContent = hay ? kg(r.c_f, 4) : 'corrige el dato marcado';
-  $('#k-rend').textContent = hay ? pct(r.rend) : '—';
-  $('#k-perd').textContent = hay ? g(r.noInc) : '—';
-  $('#k-perd-pct').textContent = hay ? pct(r.pctNoInc) + ' de lo que entra' : '—';
-  $('#k-dinero').textContent = hay ? mxn(r.costoPerdido) : '—';
-  $('#k-dinero-pct').textContent = hay ? pct(r.pctDineroPerdido) + ' del gasto en materia prima' : '—';
-  $('#k-piezas').textContent = hay ? nf(r.piezasEnteras, 0) : '—';
-  $('#k-costopieza').textContent = hay ? mxn(r.costoPieza) + ' cada una' : '—';
-
-  const DINERO = { Cáscara: r.c1, 'Residuo R₁': r.c1, 'Residuo R₂': r.c2, 'Residuo R₃': r.c3, 'Residuo R₄': r.c3 };
-  for (const et of DIAGRAMA) {
-    et._caja.textContent = '';
-    if (!hay) { et._caja.appendChild(el('p', 'etapa__nota', 'Sin datos válidos.')); continue; }
-    for (const [tipo, nombre, valor] of et.f(r)) {
-      const d = el('div', 'flujo flujo--' + tipo);
-      const texto = (tipo === 'residuo' && DINERO[nombre] != null)
-        ? g(valor) + ' · ' + mxn(valor * DINERO[nombre])
-        : g(valor);
-      d.append(el('span', null, nombre), el('b', null, texto));
-      et._caja.appendChild(d);
+  /* --- cabecera y portada --- */
+  const nd = (sel, v, fmt) => {
+    const n = $(sel);
+    if (!hay) { limpiarValor(n, '—'); return; }
+    animarValor(n, v, fmt);
+  };
+  nd('#chip-entrada', r.entradas, 'g');
+  nd('#chip-cf', r.c_f, 'g');
+  nd('#chip-rend', r.rend, 'pct');
+  nd('#chip-pieza', r.costoPieza, 'mxn');
+  const h1 = $('#h-portada');
+  if (hay) {
+    if (!h1.querySelector('#h-entrada')) {
+      h1.textContent = 'El viaje de ';
+      const em = el('em'); em.id = 'h-entrada';
+      h1.append(em, document.createTextNode(' de materia prima'));
     }
+    nd('#h-entrada', r.entradas, 'g');
+  } else {
+    h1.textContent = 'Corrige el dato para ver el lote';
+  }
+  nd('#k-cf', r.c_f, 'g');
+  nd('#k-rend', r.rend, 'pct');
+  nd('#k-perd', r.noInc, 'g');
+  nd('#k-dinero', r.costoPerdido, 'mxn');
+  $('#k-cf-kg').textContent = hay ? kg(r.c_f, 4) : 'corrige el dato marcado';
+  $('#k-perd-pct').textContent = hay ? pct(r.pctNoInc) + ' de lo que entra' : '—';
+  $('#k-dinero-pct').textContent = hay ? pct(r.pctDineroPerdido) + ' de la materia prima' : '—';
+
+  /* --- etapas --- */
+  const DINERO = { 'Cáscara': r.c1, 'Residuo R₁': r.c1, 'Residuo R₂': r.c2, 'Residuo R₃': r.c3, 'Residuo R₄': r.c3 };
+  for (const et of DIAGRAMA) {
+    const filas = hay ? et.f(r) : [];
+    if (!hay) {
+      et._caja.textContent = '';
+      et._caja.appendChild(el('p', 'etapa__nota', 'Sin datos válidos.'));
+      et._filas = null;
+      continue;
+    }
+    if (!et._filas || et._filas.length !== filas.length) {
+      et._caja.textContent = '';
+      et._filas = filas.map(([tipo, nombre]) => {
+        const d = el('div', 'flujo flujo--' + tipo);
+        const v = el('span', 'flujo__v');
+        const b = el('b'); const em = el('em');
+        v.append(b, em);
+        d.append(el('span', null, nombre), v);
+        et._caja.appendChild(d);
+        return { b, em };
+      });
+    }
+    filas.forEach(([tipo, nombre, valor], i) => {
+      animarValor(et._filas[i].b, valor, 'g');
+      const c = DINERO[nombre];
+      et._filas[i].em.textContent = (tipo === 'residuo' && c != null) ? mxn(valor * c) : '';
+    });
   }
 
+  /* --- ingredientes en proporción, al vuelo --- */
   for (const [k] of INGREDIENTES) {
     const inp = $('#ing-' + k);
     if (E.ing[k].modo === 'prop' && document.activeElement !== inp) {
-      inp.value = hay ? +r[k === 'az' ? 'az' : k === 'can' ? 'can' : 'ac'].toFixed(4) : '';
+      inp.value = hay ? +r[k].toFixed(4) : '';
     }
   }
 
-  const tp = $('#tabla-perdidas');
-  tp.textContent = '';
+  /* --- gráficas --- */
+  if (hay) {
+    sankey($('#sankey'), r);
+    dona($('#dona'), r);
+    const rep = $('#repartos');
+    rep.textContent = '';
+    const total = r.entradas || 1;
+    for (const [nombre, v, color] of [['Chocolate', r.c_f, 'var(--cacao)'],
+                                      ['Cáscara', r.cas, 'var(--caramelo)'],
+                                      ['Residuos', r.r_t, 'var(--teja)']]) {
+      const li = el('li', 'reparto');
+      const i = el('i'); i.style.background = color;
+      li.append(i, el('span', null, nombre), el('b', null, g(v)), el('span', null, pct(v / total)));
+      rep.appendChild(li);
+    }
+    piezas($('#piezas'), r, E.piezaG);
+    barrasPerdidas($('#barras-perdidas'), r);
+    barraCostos($('#apilada-costos'), r, E, unit);
+    $('#costo-resumen').textContent =
+      `Lote completo ${mxn(r.costoTotal)} · ${mxn(r.costoKg)} por kilogramo · ${mxn(r.costoPieza)} por pieza de ${E.piezaG} g.`;
+  } else {
+    for (const sel of ['#sankey', '#dona']) $(sel).textContent = '';
+    const vacio = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    vacio.setAttribute('x', '560'); vacio.setAttribute('y', '200');
+    vacio.setAttribute('text-anchor', 'middle');
+    vacio.setAttribute('class', 'sankey__extremo');
+    vacio.textContent = 'Sin datos válidos para dibujar la corriente';
+    $('#sankey').appendChild(vacio);
+    for (const sel of ['#repartos', '#piezas', '#barras-perdidas', '#apilada-costos', '#costo-resumen']) $(sel).textContent = '';
+  }
+
+  /* --- tablas --- */
+  const tp = $('#tabla-perdidas'); tp.textContent = '';
+  const tb = $('#tabla-etapas'); tb.textContent = '';
+  const tc = $('#tabla-costos'); tc.textContent = '';
   if (hay) {
     for (const e of r.etapas) {
-      const tr = el('tr');
-      const th = el('th', null, e.n); th.scope = 'row'; th.style.textAlign = 'left'; th.style.fontWeight = '600';
-      tr.appendChild(th);
-      for (const v of [g(e.pierde), pct(e.pct), mxn(e.c) + ' / kg', mxn(e.dinero)]) tr.appendChild(el('td', null, v));
-      tp.appendChild(tr);
+      filaTabla(tp, e.n, [g(e.pierde), pct(e.pct), mxn(e.c) + ' / kg', mxn(e.dinero)]);
+      filaTabla(tb, e.n, [g(e.entrada), g(e.sigue), g(e.pierde), pct(e.pct)]);
     }
-    const tot = el('tr', 'total');
-    const th = el('th', null, 'Pérdida del lote'); th.scope = 'row'; th.style.textAlign = 'left';
-    tot.appendChild(th);
-    for (const v of [g(r.noInc), pct(r.pctNoInc), '—', mxn(r.costoPerdido)]) tot.appendChild(el('td', null, v));
-    tp.appendChild(tot);
+    filaTabla(tp, 'Pérdida del lote', [g(r.noInc), pct(r.pctNoInc), '—', mxn(r.costoPerdido)], 'total');
+    filaTabla(tp, 'Materia prima que sí llegó al chocolate', [g(r.c_f), '', mxn(r.c3) + ' / kg', mxn(r.costoEnProducto)]);
+    filaTabla(tp, 'Dinero perdido sobre el costo de materia prima', ['', pct(r.pctDineroPerdido), '', mxn(r.costoPerdido)]);
+    filaTabla(tp, 'Lo perdido encarece cada kg de chocolate en', ['', '', '', mxn(r.perdidaPorKg) + ' / kg']);
+    filaTabla(tb, 'Lote completo', [g(r.entradas), g(r.c_f), g(r.noInc), pct(r.pctNoInc)], 'total');
 
-    const extra = [
-      ['Materia prima que sí llegó al chocolate', g(r.c_f), '', mxn(r.c3) + ' / kg', mxn(r.costoEnProducto)],
-      ['Dinero perdido sobre el costo de materia prima', '', pct(r.pctDineroPerdido), '', mxn(r.costoPerdido)],
-      ['Lo perdido encarece cada kg de chocolate en', '', '', '', mxn(r.perdidaPorKg) + ' / kg']
-    ];
-    for (const [n, a, b, c, d] of extra) {
-      const tr = el('tr');
-      const th2 = el('th', null, n); th2.scope = 'row'; th2.style.textAlign = 'left'; th2.style.fontWeight = '500';
-      tr.append(th2, el('td', null, a), el('td', null, b), el('td', null, c), el('td', null, d));
-      tp.appendChild(tr);
-    }
-  }
-
-  const tb = $('#tabla-etapas');
-  tb.textContent = '';
-  if (hay) {
-    for (const e of r.etapas) {
-      const tr = el('tr');
-      const th = el('th', null, e.n); th.scope = 'row'; th.style.textAlign = 'left'; th.style.fontWeight = '600';
-      tr.appendChild(th);
-      for (const v of [g(e.entrada), g(e.sigue), g(e.pierde), pct(e.pct)]) tr.appendChild(el('td', null, v));
-      tb.appendChild(tr);
-    }
-    const tot = el('tr', 'total');
-    const th = el('th', null, 'Lote completo'); th.scope = 'row'; th.style.textAlign = 'left';
-    tot.appendChild(th);
-    for (const v of [g(r.entradas), g(r.c_f), g(r.noInc), pct(r.pctNoInc)]) tot.appendChild(el('td', null, v));
-    tb.appendChild(tot);
-  }
-
-  const comp = $('#comprobacion');
-  comp.textContent = hay
-    ? `Comprobación: ${g(r.entradas)} = ${g(r.c_f)} + ${g(r.cas)} + ${g(r.r_t)} · diferencia ${nf(r.cierre * 1000, 6)} g`
-    : 'No se puede comprobar el balance mientras haya un dato inválido.';
-  comp.dataset.estado = hay ? 'ok' : 'error';
-
-  const tc = $('#tabla-costos');
-  tc.textContent = '';
-  if (hay) {
     const filas = [
       ['Cacao en grano', kg(r.cao_i, 4), r.cao_i * unit(E, 'cacao') * E.fact.cacao],
       ['Azúcar', kg(r.az, 4), r.az * unit(E, 'az') * E.fact.az],
@@ -575,35 +622,29 @@ function actualizar() {
       ['Gas, luz y otros', kg(r.c_f, 4), r.costoOtros],
       ['Costo fijo del lote', '1 lote', r.costoFijo]
     ];
-    for (const [n, c, v] of filas) {
-      const tr = el('tr');
-      const th = el('th', null, n); th.scope = 'row'; th.style.textAlign = 'left'; th.style.fontWeight = '500';
-      tr.append(th, el('td', null, c), el('td', null, mxn(v)));
-      tc.appendChild(tr);
-    }
-    const extra = [
-      ['Costo total del lote', '', mxn(r.costoTotal), true],
-      ['Costo por kilogramo', kg(r.c_f, 4), mxn(r.costoKg)],
-      ['Costo por pieza', nf(r.piezasEnteras, 0) + ' completas', mxn(r.costoPieza)],
-      [`Precio sugerido con ${pct(E.margen)} de margen`, '', mxn(r.precioSugerido)],
-      [`Ingreso vendiendo a ${mxn(E.venta)}`, nf(r.piezasEnteras, 0) + ' piezas', mxn(r.ingreso)],
-      ['Ganancia', '', mxn(r.ganancia)]
-    ];
-    for (const [n, c, v, fuerte] of extra) {
-      const tr = el('tr', fuerte ? 'total' : null);
-      const th = el('th', null, n); th.scope = 'row'; th.style.textAlign = 'left'; th.style.fontWeight = fuerte ? '700' : '500';
-      tr.append(th, el('td', null, c), el('td', null, v));
-      tc.appendChild(tr);
-    }
+    for (const [n, c, v] of filas) filaTabla(tc, n, [c, mxn(v)]);
+    filaTabla(tc, 'Costo total del lote', ['', mxn(r.costoTotal)], 'total');
+    filaTabla(tc, 'Costo por kilogramo', [kg(r.c_f, 4), mxn(r.costoKg)]);
+    filaTabla(tc, 'Costo por pieza', [nf(r.piezasEnteras, 0) + ' completas', mxn(r.costoPieza)]);
+    filaTabla(tc, `Precio sugerido con ${pct(E.margen)} de margen`, ['', mxn(r.precioSugerido)]);
+    filaTabla(tc, `Ingreso vendiendo a ${mxn(E.venta)}`, [nf(r.piezasEnteras, 0) + ' piezas', mxn(r.ingreso)]);
+    filaTabla(tc, 'Ganancia', ['', mxn(r.ganancia)], 'total');
   }
+
+  const comp = $('#comprobacion');
+  comp.textContent = hay
+    ? `${g(r.entradas)} = ${g(r.c_f)} + ${g(r.cas)} + ${g(r.r_t)} · diferencia ${nf(r.cierre * 1000, 6)} g`
+    : 'No se puede comprobar el balance mientras haya un dato inválido.';
+  comp.dataset.estado = hay ? 'ok' : 'error';
+
   return r;
 }
 
+/* ------------------------------------------------ preguntas */
 function aplicarPreset(p) {
   E = estadoBase();
   for (const k of Object.keys(p)) {
-    if (k === 'perd') E.perd = p.perd;
-    else if (k === 'fact') E.fact = Object.assign({}, E.fact, p.fact);
+    if (k === 'fact') E.fact = Object.assign({}, E.fact, p.fact);
     else E[k] = p[k];
   }
   sincronizarPanel();
@@ -617,19 +658,20 @@ function responder(i) {
   caja.textContent = '';
   caja.hidden = false;
   caja.dataset.tipo = p.trampa ? 'trampa' : 'normal';
-  caja.appendChild(el('h3', null, `Pregunta ${i + 1} · ${p.q}`));
   const [val, det] = p.a(r);
-  caja.appendChild(el('p', 'valor', val));
-  caja.appendChild(el('p', 'detalle', det));
+  caja.append(el('h3', null, `Pregunta ${i + 1} · ${p.q}`),
+              el('p', 'valor', val),
+              el('p', 'detalle', det));
   document.querySelectorAll('.pregunta').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
   caja.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
 }
 
-/* ---------------------------------------------- arranque */
+/* ------------------------------------------------ arranque */
 construirPanel();
 
-document.querySelectorAll('input[name=modo]').forEach(r => r.addEventListener('change', () => {
-  E.modo = r.value;
+document.querySelectorAll('input[name=modo]').forEach(radio => radio.addEventListener('change', () => {
+  if (!radio.checked) return;
+  E.modo = radio.value;
   if (E.modo === 'cacao') E.dato = LAB.cao_i;
   else if (E.modo === 'chocolate') E.dato = 1;
   else if (E.modo === 'piezas') E.dato = 100;

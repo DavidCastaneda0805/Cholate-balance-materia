@@ -1,23 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
-  <rect width="400" height="280" rx="18" fill="#F7EFE3"/>
-  <ellipse cx="200" cy="242" rx="152" ry="16" fill="#EBD9BE"/>
-  <g transform="rotate(14 120 110)">
-    <rect x="48" y="62" width="150" height="54" rx="10" fill="#C9C3D6" stroke="#A7A1B4" stroke-width="4"/>
-    <rect x="60" y="74" width="56" height="30" rx="6" fill="#BBB5C9"/>
-    <rect x="128" y="74" width="56" height="30" rx="6" fill="#BBB5C9"/>
-  </g>
-  <g transform="rotate(-18 214 120)">
-    <rect x="186" y="98" width="60" height="38" rx="7" fill="#4A2A17" stroke="#2A1A12" stroke-width="3"/>
-    <path d="M186 98 h60 v9 h-60 z" fill="#6B4226"/>
-  </g>
-  <g stroke="#2A1A12" stroke-width="3">
-    <rect x="126" y="180" width="100" height="54" rx="8" fill="#4A2A17"/>
-    <rect x="232" y="188" width="86" height="46" rx="8" fill="#3B2219"/>
-  </g>
-  <g stroke="#6B4226" stroke-width="3" opacity=".85">
-    <path d="M176 180 v54"/><path d="M126 207 h100"/><path d="M275 188 v46"/><path d="M232 211 h86"/>
-  </g>
-  <g stroke="#C1803F" stroke-width="4" stroke-linecap="round">
-    <path d="M330 142 v-18"/><path d="M348 158 h18"/><path d="M344 132 l14 -12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img">
+  <defs>
+    <clipPath id="g8"><rect width="400" height="280" rx="20"/></clipPath>
+    <radialGradient id="g8luz" cx=".3" cy=".2" r=".9">
+      <stop offset="0" stop-color="#FDF8F0"/><stop offset="1" stop-color="#EFE2CE"/>
+    </radialGradient>
+    <linearGradient id="g8tab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B361F"/><stop offset="1" stop-color="#33190F"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#g8)">
+    <rect width="400" height="280" fill="url(#g8luz)"/>
+    <circle cx="206" cy="150" r="118" fill="#E6D5BB" opacity=".5"/>
+    <!-- molde volteado al fondo -->
+    <g transform="rotate(16 112 96)" opacity=".92">
+      <rect x="34" y="52" width="158" height="58" rx="11" fill="#C2BCCE"/>
+      <rect x="34" y="96" width="158" height="14" rx="7" fill="#A49DB6"/>
+      <rect x="48" y="64" width="58" height="30" rx="6" fill="#B3ADC2"/>
+      <rect x="120" y="64" width="58" height="30" rx="6" fill="#B3ADC2"/>
+    </g>
+    <!-- tableta cayendo -->
+    <g transform="rotate(-20 222 110)">
+      <rect x="190" y="88" width="66" height="42" rx="7" fill="url(#g8tab)"/>
+      <rect x="190" y="88" width="66" height="11" rx="6" fill="#7A4D2B" opacity=".55"/>
+      <path d="M223 88 v42 M190 109 h66" stroke="#8A5A33" stroke-width="2.4" opacity=".7"/>
+      <rect x="190" y="88" width="66" height="42" rx="7" fill="none" stroke="#241611" stroke-width="2.6"/>
+    </g>
+    <!-- tabletas terminadas -->
+    <ellipse cx="206" cy="246" rx="142" ry="14" fill="#D9C4A4" opacity=".6"/>
+    <g>
+      <rect x="112" y="178" width="116" height="62" rx="9" fill="url(#g8tab)"/>
+      <rect x="112" y="178" width="116" height="14" rx="7" fill="#7A4D2B" opacity=".5"/>
+      <g stroke="#8A5A33" stroke-width="2.6" opacity=".75">
+        <path d="M151 178 v62"/><path d="M190 178 v62"/><path d="M112 209 h116"/>
+      </g>
+      <rect x="112" y="178" width="116" height="62" rx="9" fill="none" stroke="#241611" stroke-width="3"/>
+      <path d="M120 186 h22" stroke="#C08A56" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+    </g>
+    <!-- tableta partida, se ve la textura -->
+    <g transform="rotate(-7 290 214)">
+      <path d="M240 194 h98 a8 8 0 0 1 8 8 v40 a8 8 0 0 1 -8 8 h-98 l10 -28 z" fill="#3C210F"/>
+      <path d="M240 194 h98 a8 8 0 0 1 8 8 v8 h-114 z" fill="#6B4226" opacity=".6"/>
+      <path d="M240 194 l10 28 l-10 28" fill="none" stroke="#8A5A33" stroke-width="3"/>
+      <g stroke="#8A5A33" stroke-width="2.2" opacity=".6"><path d="M288 194 v56"/><path d="M252 222 h94"/></g>
+    </g>
+    <!-- destello artesanal -->
+    <g stroke="#B06C2E" stroke-width="3.6" stroke-linecap="round" opacity=".85">
+      <path d="M338 128 v-20"/><path d="M356 146 h20"/><path d="M352 118 l15 -13"/>
+    </g>
+    <!-- grano de cacao como firma -->
+    <g transform="rotate(-18 72 212)" opacity=".9">
+      <ellipse cx="72" cy="212" rx="24" ry="17" fill="#6B4226" stroke="#33190F" stroke-width="2.4"/>
+      <path d="M56 208 q16 8 32 1" stroke="#33190F" stroke-width="2" fill="none" opacity=".55"/>
+    </g>
   </g>
 </svg>
