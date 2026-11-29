@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  <rect width="400" height="280" rx="18" fill="#F7EFE3"/>
+  <g stroke="#C1803F" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85">
+    <path d="M150 86 q14 -22 0 -44 q-14 -22 0 -44"/>
+    <path d="M200 76 q14 -20 0 -40 q-14 -20 0 -40"/>
+    <path d="M250 86 q14 -22 0 -44 q-14 -22 0 -44"/>
+  </g>
+  <path d="M86 128 h228 v34 a114 54 0 0 1 -228 0 z" fill="#4A4A4F"/>
+  <rect x="78" y="118" width="244" height="18" rx="9" fill="#6B6B71"/>
+  <path d="M322 124 h58 a12 12 0 0 1 0 24 h-58 z" fill="#2A1A12"/>
+  <g stroke="#3B2219" stroke-width="3">
+    <ellipse cx="140" cy="126" rx="22" ry="15" fill="#5B361F"/>
+    <ellipse cx="190" cy="130" rx="22" ry="15" fill="#4A2A17"/>
+    <ellipse cx="240" cy="126" rx="22" ry="15" fill="#6B4226"/>
+    <ellipse cx="166" cy="110" rx="20" ry="14" fill="#7A4D2B"/>
+    <ellipse cx="216" cy="110" rx="20" ry="14" fill="#5B361F"/>
+  </g>
+  <path d="M200 246 q-26 -16 -16 -36 q6 10 14 12 q-10 -22 10 -34 q-4 18 10 26 q10 8 8 22 q-2 12 -26 10 z" fill="#C1803F"/>
+  <path d="M200 240 q-12 -8 -7 -18 q3 5 7 6 q-5 -11 5 -17 q-2 9 5 13 q5 4 4 11 q-1 6 -14 5 z" fill="#E9A85C"/>
+</svg>
