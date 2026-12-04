@@ -23,8 +23,8 @@
 </svg>
 
 <header class="marca">
-  <p class="marca__logo"><svg style="color:#D89A55"><use href="#grano"/></svg> Chocolate artesanal</p>
-  <p class="marca__sub">Química para procesos · Proyecto final </p>
+  <p class="marca__logo"><svg style="color:#D89A55"><use href="#grano"/></svg> QuimicApp</p>
+  <p class="marca__sub">Química para procesos · Proyecto final · Chocolate artesanal</p>
   <dl class="marca__tira">
     <div><dt>Entra</dt><dd id="chip-entrada">—</dd></div>
     <div><dt>Chocolate</dt><dd id="chip-cf">—</dd></div>
@@ -65,6 +65,21 @@
         </div>
       </dl>
 
+      <dl class="tira-dinero">
+        <div>
+          <dt>Costo del lote</dt>
+          <dd id="k-costo-lote">—</dd>
+        </div>
+        <div>
+          <dt>Costo por chocolate</dt>
+          <dd id="k-costo-pieza">—</dd>
+        </div>
+        <div class="tira-dinero--venta">
+          <dt>Precio de venta</dt>
+          <dd id="k-precio-venta">—</dd>
+        </div>
+      </dl>
+
       <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
     </div>
 
@@ -99,7 +114,7 @@
         </div>
         <div class="campo campo--linea">
           <label for="pieza">Masa por pieza</label>
-          <input type="number" id="pieza" step="0.5" min="0.1" value="25" inputmode="decimal">
+          <input type="number" id="pieza" step="0.5" min="0.1" value="5" inputmode="decimal">
           <span class="unidad">g</span>
         </div>
       </fieldset>
@@ -138,11 +153,9 @@
 
       <fieldset class="grupo">
         <legend>Venta</legend>
+        <p class="ayuda">El precio de venta sale del costo más el margen que pongas aquí.</p>
         <div class="campo campo--linea">
-          <label for="venta">Precio por pieza</label><input type="number" id="venta" step="0.5" min="0" value="35"><span class="unidad">$</span>
-        </div>
-        <div class="campo campo--linea">
-          <label for="margen">Margen objetivo</label><input type="number" id="margen" step="1" min="0" value="30"><span class="unidad">%</span>
+          <label for="margen">Margen de ganancia</label><input type="number" id="margen" step="1" min="0" value="30"><span class="unidad">%</span>
         </div>
       </fieldset>
 

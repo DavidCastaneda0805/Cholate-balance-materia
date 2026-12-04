@@ -119,6 +119,24 @@ svg{display:block}
 .cifra__n{font-size:.76rem; color:#B99A7D}
 .cifra--producto .cifra__v{color:var(--cobre-claro)}
 
+.tira-dinero{
+  margin-top:var(--e5); display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1px solid rgba(216,154,85,.4); border-radius:var(--r-m); overflow:hidden;
+  background:rgba(0,0,0,.14);
+}
+.tira-dinero > div{padding:var(--e3) var(--e4); border-left:1px solid rgba(216,154,85,.22)}
+.tira-dinero > div:first-child{border-left:0}
+.tira-dinero dt{font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:#A9856A}
+.tira-dinero dd{font-family:var(--display); font-size:clamp(1.05rem,1.9vw,1.35rem);
+  color:#F6E8D6; margin-top:3px; font-feature-settings:"tnum"}
+.tira-dinero--venta{background:rgba(216,154,85,.14)}
+.tira-dinero--venta dd{color:var(--cobre-claro)}
+@media (max-width:520px){
+  .tira-dinero{grid-template-columns:1fr}
+  .tira-dinero > div{border-left:0; border-top:1px solid rgba(216,154,85,.22)}
+  .tira-dinero > div:first-child{border-top:0}
+}
+
 .aviso{
   margin-top:var(--e5); padding:11px var(--e4); border-radius:var(--r-s);
   font-size:.86rem; line-height:1.45;

@@ -257,8 +257,7 @@ function barraCostos(cont, r, E, unit) {
     ['Canela', r.can * unit(E, 'can') * E.fact.can, '--teja'],
     ['Aceite', r.ac * unit(E, 'ac') * E.fact.ac, '--oliva'],
     ['Empaque', r.costoEmp, '--cobre'],
-    ['Gas y luz', r.costoOtros, '--crema-honda'],
-    ['Fijos', r.costoFijo, '--tinta-suave']
+    ['Gas y luz', r.costoOtros, '--crema-honda']
   ].filter(p => p[1] > 0);
   const total = partes.reduce((a, p) => a + p[1], 0) || 1;
 

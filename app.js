@@ -34,13 +34,14 @@ const ETAPAS_PERDIDA = [
 ];
 
 const INSUMOS = [
-  ['cacao', 'Cacao en grano', 260, 1, 'kg'],
-  ['az',    'Azúcar',          32, 1, 'kg'],
-  ['can',   'Canela molida',  380, 1, 'kg'],
-  ['ac',    'Aceite de coco', 190, 1, 'kg'],
+  ['cacao', 'Cacao en grano', 249, 1, 'kg'],
+  ['az',    'Azúcar',          25, 0.9, 'kg'],
+  ['can',   'Canela molida',  169, 0.25, 'kg'],
+  /* 1.66 L de aceite de coco a 0.92 kg/L son 1.527 kg: el balance va en masa,
+     así que el precio se captura por kilogramo, no por litro. */
+  ['ac',    'Aceite de coco', 252, 1.527, 'kg'],
   ['emp',   'Empaque',         2.5, 1, 'pieza'],
-  ['otros', 'Gas, luz y otros', 15, 1, 'kg choc.'],
-  ['fijo',  'Costo fijo del lote', 0, 1, 'lote']
+  ['otros', 'Gas, luz y otros', 15, 1, 'kg choc.']
 ];
 
 /* ---------------------------------------------- estado */
@@ -54,7 +55,7 @@ function estadoBase() {
   const precios = {};
   for (const [k, , p, q, u] of INSUMOS) precios[k] = { p, q, u };
   return {
-    modo: 'cacao', dato: LAB.cao_i, piezaG: 25,
+    modo: 'cacao', dato: LAB.cao_i, piezaG: 5,
     rAz: LAB.az / LAB.cao_p, rCan: LAB.can / LAB.cao_p, rAc: LAB.ac / LAB.cao_p,
     ing: {
       az:  { modo: 'prop', kg: LAB.az },
@@ -63,7 +64,7 @@ function estadoBase() {
     },
     perd, precios,
     fact: { cacao: 1, az: 1, can: 1, ac: 1 },
-    venta: 35, margen: 0.30
+    margen: 0.30
   };
 }
 let E = estadoBase();
@@ -99,8 +100,7 @@ function corrida(x, s) {
                 + ac    * unit(s, 'ac')    * s.fact.ac;
   const costoEmp = piezas * unit(s, 'emp');
   const costoOtros = c_f * unit(s, 'otros');
-  const costoFijo = unit(s, 'fijo');
-  const costoTotal = costoMP + costoEmp + costoOtros + costoFijo;
+  const costoTotal = costoMP + costoEmp + costoOtros;
 
   /* --- reparto del costo entre las corrientes -------------------------------
      El costo viaja con la masa: en cada etapa se divide el costo que entra
@@ -120,7 +120,7 @@ function corrida(x, s) {
   return {
     cao_i, cas, r1, cao_p, az, can, ac, e_mol, r2, c_m, e_mez, r3, c_b, r4, c_f,
     entradas, r_t, noInc, piezas,
-    costoMP, costoEmp, costoOtros, costoFijo, costoTotal,
+    costoMP, costoEmp, costoOtros, costoTotal,
     c1, c2, c3, costoPerd1, costoPerd2, costoPerd3, costoPerd4, costoPerdido, costoEnProducto
   };
 }
@@ -149,8 +149,10 @@ function resolver(s) {
   r.piezasEnteras = Math.max(0, Math.floor(r.piezas + 1e-9));
   r.costoKg = r.c_f > 0 ? r.costoTotal / r.c_f : 0;
   r.costoPieza = r.piezas > 0 ? r.costoTotal / r.piezas : 0;
+  /* El precio de venta sale del costo más el margen objetivo; el ingreso se
+     calcula con ese precio, no con uno capturado a mano. */
   r.precioSugerido = r.costoPieza * (1 + s.margen);
-  r.ingreso = r.piezasEnteras * s.venta;
+  r.ingreso = r.piezasEnteras * r.precioSugerido;
   r.ganancia = r.ingreso - r.costoTotal;
 
   r.etapas = [
@@ -276,7 +278,7 @@ const PREGUNTAS = [
   { q: '¿Cuánto cuesta producir 1000 chocolates de 25 g?',
     p: { modo: 'piezas', dato: 1000, piezaG: 25, perd: todoPct() },
     a: r => [mxn(r.costoTotal),
-             `Materia prima ${mxn(r.costoMP)} + empaque ${mxn(r.costoEmp)} + gas y luz ${mxn(r.costoOtros)} + fijos ${mxn(r.costoFijo)}.`] },
+             `Materia prima ${mxn(r.costoMP)} + empaque ${mxn(r.costoEmp)} + gas y luz ${mxn(r.costoOtros)}.`] },
   { q: '¿Cuál es el costo de producción de un kilogramo de chocolate?',
     p: { modo: 'piezas', dato: 1000, piezaG: 25, perd: todoPct() },
     a: r => [mxn(r.costoKg) + ' / kg', `Con los precios actuales y piezas de ${E.piezaG} g.`] },
@@ -288,9 +290,12 @@ const PREGUNTAS = [
     p: { modo: 'cacao', dato: LAB.cao_i, perd: todoPct(), fact: { cacao: 1, az: 1.25, can: 1, ac: 0.90 } },
     a: r => [mxn(r.costoTotal), `Sólo la materia prima son ${mxn(r.costoMP)} para ${g(r.c_f)} de chocolate.`] },
   { q: 'Si vendo 500 chocolates de 25 g a $35, ¿cuánto ingreso y cuánto gano?',
-    p: { modo: 'piezas', dato: 500, piezaG: 25, perd: todoPct(), venta: 35 },
-    a: r => [`${mxn(r.ingreso)} · gano ${mxn(r.ganancia)}`,
-             `Cada pieza cuesta ${mxn(r.costoPieza)} y se vende en ${mxn(E.venta)}.`] },
+    p: { modo: 'piezas', dato: 500, piezaG: 25, perd: todoPct() },
+    a: r => {
+      const ing = r.piezasEnteras * 35;              // los $35 los fija la pregunta
+      return [`${mxn(ing)} · gano ${mxn(ing - r.costoTotal)}`,
+              `Cada pieza cuesta ${mxn(r.costoPieza)} producirla y se vende en $35.00, así que deja ${mxn(35 - r.costoPieza)} de ganancia cada una.`];
+    } },
   { q: 'Con $5,000 de presupuesto de materia prima, ¿cuántas piezas de 25 g salen?',
     p: { modo: 'presupuesto', dato: 5000, piezaG: 25, perd: todoPct() },
     a: r => [nf(r.piezasEnteras, 0) + ' piezas',
@@ -459,7 +464,6 @@ function sincronizarPanel() {
   $('#rAz').value = +E.rAz.toFixed(4);
   $('#rCan').value = +E.rCan.toFixed(4);
   $('#rAc').value = +E.rAc.toFixed(4);
-  $('#venta').value = E.venta;
   $('#margen').value = +(E.margen * 100).toFixed(2);
   for (const [k] of ETAPAS_PERDIDA) {
     const m = E.perd[k].modo;
@@ -528,6 +532,9 @@ function actualizar() {
   nd('#k-rend', r.rend, 'pct');
   nd('#k-perd', r.noInc, 'g');
   nd('#k-dinero', r.costoPerdido, 'mxn');
+  nd('#k-costo-lote', r.costoTotal, 'mxn');
+  nd('#k-costo-pieza', r.costoPieza, 'mxn');
+  nd('#k-precio-venta', r.precioSugerido, 'mxn');
   $('#k-cf-kg').textContent = hay ? kg(r.c_f, 4) : 'corrige el dato marcado';
   $('#k-perd-pct').textContent = hay ? pct(r.pctNoInc) + ' de lo que entra' : '—';
   $('#k-dinero-pct').textContent = hay ? pct(r.pctDineroPerdido) + ' de la materia prima' : '—';
@@ -621,15 +628,14 @@ function actualizar() {
       ['Canela', kg(r.can, 4), r.can * unit(E, 'can') * E.fact.can],
       ['Aceite de coco', kg(r.ac, 4), r.ac * unit(E, 'ac') * E.fact.ac],
       ['Empaque', nf(r.piezas, 2) + ' piezas', r.costoEmp],
-      ['Gas, luz y otros', kg(r.c_f, 4), r.costoOtros],
-      ['Costo fijo del lote', '1 lote', r.costoFijo]
+      ['Gas, luz y otros', kg(r.c_f, 4), r.costoOtros]
     ];
     for (const [n, c, v] of filas) filaTabla(tc, n, [c, mxn(v)]);
     filaTabla(tc, 'Costo total del lote', ['', mxn(r.costoTotal)], 'total');
     filaTabla(tc, 'Costo por kilogramo', [kg(r.c_f, 4), mxn(r.costoKg)]);
     filaTabla(tc, 'Costo por pieza', [nf(r.piezasEnteras, 0) + ' completas', mxn(r.costoPieza)]);
-    filaTabla(tc, `Precio sugerido con ${pct(E.margen)} de margen`, ['', mxn(r.precioSugerido)]);
-    filaTabla(tc, `Ingreso vendiendo a ${mxn(E.venta)}`, [nf(r.piezasEnteras, 0) + ' piezas', mxn(r.ingreso)]);
+    filaTabla(tc, `Precio de venta con ${pct(E.margen)} de margen`, ['', mxn(r.precioSugerido)], 'total');
+    filaTabla(tc, `Ingreso vendiendo a ${mxn(r.precioSugerido)}`, [nf(r.piezasEnteras, 0) + ' piezas', mxn(r.ingreso)]);
     filaTabla(tc, 'Ganancia', ['', mxn(r.ganancia)], 'total');
   }
 
@@ -711,7 +717,6 @@ $('#pieza').addEventListener('input', e => { const v = parseFloat(e.target.value
 for (const [id, campo] of [['#rAz', 'rAz'], ['#rCan', 'rCan'], ['#rAc', 'rAc']]) {
   $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { E[campo] = v; actualizar(); } });
 }
-$('#venta').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { E.venta = v; actualizar(); } });
 $('#margen').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { E.margen = v / 100; actualizar(); } });
 $('#reiniciar').addEventListener('click', () => {
   preguntaActiva = null;
